@@ -56,11 +56,11 @@ Everyone learns Part 1. Then each person leads a strand (but must be able to exp
 | Part | Content | Lead | Study material |
 |---|---|---|---|
 | 1 | Fourier approximation theory: $L^2$, orthogonality, projections, best approximation, Bessel/Parseval, convergence, Gibbs, smoothness vs decay | **all** | `study_guides/part1_fourier_approximation.pdf` |
-| 2a | DFT as approximation: trapezoidal rule, discrete orthogonality, conditioning, aliasing, trig interpolation, Runge comparison | **A** (TBD) | `study_guides/parts2_3_...pdf` §2 |
-| 2b | FFT as algorithm: Cooley–Tukey, cost, own implementation, timing, round-off | **B** (TBD) | same, §3 |
-| 3 | Applications A1–A5 (below) | **C** (TBD) | same, §4 |
+| 2a | DFT as approximation: trapezoidal rule, discrete orthogonality, conditioning, aliasing, trig interpolation, Runge comparison | **A: Sophia** | `study_guides/parts2_3_...pdf` §2 |
+| 2b | FFT as algorithm: Cooley–Tukey, cost, own implementation, timing, round-off, A4 | **B: Sandu** | same, §3 |
+| 3 | Applications A1–A3, A5 (below) | **C: Claudia** | same, §4 |
 
-Assign A/B/C names here once decided.
+Who edits which files, the sprint timeline and each person's concrete tasks: **`docs/workflow.md`**. Report section owners: `report/README.md`.
 
 **Applications** (A1 + A3 are core; A2, A4 add range; A5 optional)
 
@@ -92,6 +92,7 @@ PROJECT_CONTEXT.md        <- this file
 README.md                 <- quick start
 docs/
   project_plan.md         <- full plan incl. presentation outline & Q&A list
+  workflow.md             <- who edits what + the 3-hour sprint plan
   project_plan_original_oct22.pdf <- first version of the plan (Oct 22)
   email_to_professor.md   <- confirmation email (sent Nov 12)
   notes_from_discussions.md <- step-by-step explanations of things we got stuck on
@@ -101,7 +102,7 @@ src/fourier/              <- shared, tested Python code
 tests/                    <- pytest tests for src/
 experiments/              <- one script per experiment, saves to figures/
 figures/                  <- generated plots
-report/                   <- report (LaTeX)
+report/                   <- report (BAM LaTeX template, see report/README.md)
 presentation/             <- slides
 ```
 
@@ -135,11 +136,12 @@ presentation/             <- slides
 
 ## 9. Known issues / to-do
 
-- [ ] Assign owners A, B, C (§4).
+- [x] Assign owners A, B, C (§4).
 - [ ] Email professor to book presentation date/time.
 - [ ] Part 1 guide, Section 6 table: rows mix exact rates (jump, kink, analytic) with a general upper bound ($C^m$ row). Clearer to label rows by decay power $p$ (see `docs/notes_from_discussions.md`). Fix in `.tex` if we reuse it in the report.
-- [ ] Write `src/fourier/spectral.py` (A3) and finite-difference solver; experiments for each strand.
-- [ ] Report skeleton in `report/`, slides in `presentation/`.
+- [ ] Code + experiments for each strand: see `docs/workflow.md`.
+- [x] Report skeleton in `report/` (BAM template, annotated, one column).
+- [ ] Slides in `presentation/`.
 
 ## 10. Sources
 
