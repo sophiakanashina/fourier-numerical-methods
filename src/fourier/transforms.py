@@ -17,7 +17,8 @@ def grid(N: int) -> np.ndarray:
 
 def wavenumbers(N: int) -> np.ndarray:
     """Integer wavenumbers k in NumPy FFT order: 0, 1, ..., N/2-1, -N/2, ..., -1."""
-    return np.fft.fftfreq(N, d=1.0 / N)
+    # rint: fftfreq computes 1/(N*(1/N)), which is not exactly 1 for some N (e.g. N=98 gives 2.9999999999999996)
+    return np.rint(np.fft.fftfreq(N, d=1.0 / N))
 
 
 def dft_naive(f) -> np.ndarray:
