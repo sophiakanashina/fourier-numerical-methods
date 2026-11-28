@@ -1,0 +1,141 @@
+% ============================================================
+% 2. FOURIER APPROXIMATION: THEORY
+%    Owners: Sandu (2.1-2.3), Claudia (2.4-2.5)
+%    Everyone must be able to explain all of it (Q&A).
+% ============================================================
+\section{Fourier Approximation}
+\label{sec:theory}
+
+\annotation{\textbf{[Purpose]} The theory every later section uses, following the course pattern for each method: problem $\to$ construction $\to$ existence/uniqueness $\to$ error. Use theorem environments (\texttt{definition}, \texttt{theorem}, \texttt{proof}, \texttt{remark}) for the formal statements. Prove what is short and central (orthogonality, best approximation, error formula, derivative rule); \emph{state and cite} what is long (completeness/Parseval \cite[Ch.~3]{stein2003fourier}, Dirichlet's pointwise theorem, Gibbs). Main study source: \texttt{study\_guides/part1\_fourier\_approximation.pdf}.}
+
+% ------------------------------------------------------------
+\subsection{Functions as Vectors}
+\label{sec:l2}
+\annotation{\textbf{[Owner: Sandu | about 200 words]} \textbf{Write:} $L^2(-\pi,\pi)$ as a vector space with an inner product; norm = ``length'', $\|f-g\|$ = distance = (up to $2\pi$) root-mean-square error. Why we need $\int|f|^2<\infty$ (so distances and inner products are finite numbers). Complex functions, conjugate in the inner product.}
+
+\annotation{\textbf{[Study]} Part 1 guide \S1; \texttt{notes\_from\_discussions.md} \S4--5.}
+
+\annotation{\textbf{[Formulas]} Definition environment: $\ip fg=\int_{-\pi}^{\pi}f(x)\overline{g(x)}\,dx$, $\|f\|_2=\sqrt{\ip ff}$. Cauchy--Schwarz $|\ip fg|\le\|f\|\|g\|$ in one line.}
+
+\annotation{\textbf{[Intuition]} A function is a vector with infinitely many coordinates (one per $x$); the integral is the dot product ``sum of coordinate products''. Everything from linear algebra (angles, projections, Pythagoras) then carries over.}
+
+\placeholder{[Functions as vectors.]}
+
+% ------------------------------------------------------------
+\subsection{The Trigonometric Basis and Coefficients as Projections}
+\label{sec:basis}
+\annotation{\textbf{[Owner: Sandu | about 300 words]} \textbf{Write:} (1) orthogonality of $e^{ikx}$, with proof (integer $\ell$ makes whole turns around the circle, so the integral vanishes); (2) $\T_n=\mathrm{span}\{e^{ikx}:|k|\le n\}$, $\dim\T_n=2n+1$; (3) the coefficient formula comes from taking the inner product with $e^{ikx}$: one division per coefficient, no linear system, Gram matrix $2\pi I$. Contrast with Table~\ref{tab:hilbert}. Mention the real form ($a_k,b_k$) only as a remark, for intuition.}
+
+\annotation{\textbf{[Study]} Part 1 guide \S2--3; \texttt{notes\_from\_discussions.md} \S1--3, \S6--7.}
+
+\annotation{\textbf{[Course link]} Exactly the Lagrange idea from the interpolation notes: a basis adapted to the problem makes the system trivial (identity for Lagrange, $2\pi I$ here).}
+
+\annotation{\textbf{[Q\&A]} ``Why is the Fourier system well conditioned while Vandermonde is not?''}
+
+\ifannotated
+\annotation{\textbf{[OPTIONAL formulas: keep by deleting the \texttt{\textbackslash ifannotated}/\texttt{\textbackslash fi} around them]}}
+\begin{equation}
+\int_{-\pi}^{\pi} e^{ikx}\,\overline{e^{imx}}\,dx=\int_{-\pi}^{\pi}e^{i(k-m)x}\,dx=
+\begin{cases}2\pi,&k=m,\\0,&k\neq m,\end{cases}
+\label{eq:orth}
+\end{equation}
+\begin{equation}
+\hat f_k=\frac{\ip{f}{e^{ikx}}}{\ip{e^{ikx}}{e^{ikx}}}=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)e^{-ikx}\,dx,
+\qquad
+S_nf(x)=\sum_{|k|\le n}\hat f_k\,e^{ikx}.
+\label{eq:coef}
+\end{equation}
+\fi
+
+\placeholder{[Orthogonality, the space $\T_n$, coefficients as projections.]}
+
+% ------------------------------------------------------------
+\subsection{Best Approximation, Bessel and Parseval}
+\label{sec:best}
+\annotation{\textbf{[Owner: Sandu | about 400 words]} \textbf{Write:} Theorem: $S_nf$ is the unique minimiser of $\|f-p\|_2$ over $p\in\T_n$. Proof: the error $f-S_nf$ is orthogonal to $\T_n$, then Pythagoras (Figure~\ref{fig:projection}). Then the exact error formula, Bessel's inequality, and Parseval (which needs \emph{completeness}: state and cite \cite[Ch.~3]{stein2003fourier}). One worked example: the sawtooth gives $\sum_{k\ge1}1/k^2=\pi^2/6$ (\texttt{notes\_from\_discussions.md} \S10) as a check that the formula works.}
+
+\annotation{\textbf{[Study]} Part 1 guide \S4; \texttt{notes\_from\_discussions.md} \S8--10.}
+
+\annotation{\textbf{[Formulas]} The key one to number and reuse in Sections~3--4 (compression error, decay rates): $\|f-S_nf\|_2^2=2\pi\sum_{|k|>n}|\hat f_k|^2$ (Eq.~\ref{eq:error}). Parseval: $\|f\|_2^2=2\pi\sum_k|\hat f_k|^2$.}
+
+\annotation{\textbf{[Intuition]} The closest point on a plane to a point above it is the foot of the perpendicular; any other point $p$ in the plane is farther, by Pythagoras. ``Error = size of what we dropped'': the approximation error is read off the coefficients directly, no extra computation.}
+
+\annotation{\textbf{[Q\&A]} ``What does completeness add beyond orthogonality?'' (Bessel $\le$ becomes Parseval $=$; without it, dropping $k=0$ still leaves an orthogonal set but $f=1$ cannot be approximated.)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.1]
+  \fill[blue!8] (0,0) -- (5.2,0) -- (6.6,1.7) -- (1.4,1.7) -- cycle;
+  \node at (5.7,0.3) {$\T_n$};
+  \coordinate (O) at (1.2,0.5);
+  \coordinate (P) at (4.2,1.1);
+  \coordinate (F) at (4.2,3.5);
+  \coordinate (Q) at (2.6,1.45);
+  \draw[-{Stealth[length=2.5mm]},thick] (O) -- (F) node[above] {$f$};
+  \draw[-{Stealth[length=2.5mm]},thick,blue!70!black] (O) -- (P) node[below right] {$S_nf$};
+  \draw[-{Stealth[length=2.5mm]},gray] (O) -- (Q) node[below right] {$p$};
+  \draw[dashed,red!75!black,thick] (P) -- (F) node[midway,right] {$f-S_nf\perp\T_n$};
+  \draw[dotted,gray,thick] (Q) -- (F) node[pos=0.3,right] {$f-p$};
+  \draw (4.2,1.35) -- (3.955,1.301) -- (3.955,1.051);
+\end{tikzpicture}
+\caption{Best approximation as orthogonal projection: the error $f-S_nf$ is perpendicular to $\T_n$, so for any other $p\in\T_n$, $\|f-p\|^2=\|f-S_nf\|^2+\|S_nf-p\|^2\ge\|f-S_nf\|^2$. \emph{[stub]}}
+\label{fig:projection}
+\end{figure}
+
+\ifannotated
+\annotation{\textbf{[OPTIONAL formula block]}}
+\begin{equation}
+\|f-S_nf\|_2^2=\|f\|_2^2-\|S_nf\|_2^2=2\pi\sum_{|k|>n}|\hat f_k|^2 .
+\label{eq:error}
+\end{equation}
+\fi
+
+\placeholder{[Best approximation theorem with proof, error formula, Bessel, Parseval, sawtooth example.]}
+
+% ------------------------------------------------------------
+\subsection{Convergence and the Gibbs Phenomenon}
+\label{sec:gibbs}
+\annotation{\textbf{[Owner: Claudia | about 250 words]} \textbf{Write:} three kinds of convergence: in $L^2$ (always, by Parseval), pointwise (for piecewise smooth $f$, to the midpoint of a jump; state and cite Dirichlet), uniform (needs continuity of the periodic extension). Gibbs: near a jump the partial sum overshoots by about $9\%$ of the jump and this never goes away; it only gets narrower. Why this does not contradict $L^2$ convergence: the spike's area shrinks (height stays, width $\sim1/n$).}
+
+\annotation{\textbf{[Study]} Part 1 guide \S5; \texttt{notes\_from\_discussions.md} \S11; figure script \texttt{experiments/gibbs\_sawtooth.py}.}
+
+\annotation{\textbf{[Numbers, verified]} Sawtooth (jump $2\pi$ at $x=\pm\pi$): the peak of $S_nf$ tends to $2\,\mathrm{Si}(\pi)=3.7039$ vs $\pi=3.1416$, overshoot $0.5623=8.95\%$ of the jump. $L^2$ error $\sim n^{-1/2}$.}
+
+\annotation{\textbf{[Q\&A]} ``Why does Gibbs not contradict $L^2$ convergence?'' ``Close on average'' is not ``close at every point''.}
+
+\reportfigure{gibbs_sawtooth.png}{0.95}{Gibbs phenomenon for the sawtooth $f(x)=x$: partial sums $S_nf$ (top), the overshoot near the jump at $x=\pi$ (bottom left), and overshoot height vs $L^2$ error as $n$ grows (bottom right). \emph{[stub]}}{fig:gibbs}
+
+\placeholder{[Convergence and Gibbs.]}
+
+% ------------------------------------------------------------
+\subsection{Smoothness Controls the Decay: Spectral Accuracy}
+\label{sec:decay}
+\annotation{\textbf{[Owner: Claudia | about 450 words | the rigorous core]} \textbf{Write:} (1) derivative rule $\widehat{(f')}_k=ik\hat f_k$ by integration by parts, saying exactly where periodicity is used (the boundary terms cancel); (2) repeating it: $m$ derivatives give $|\hat f_k|\le C_m|k|^{-m}$; (3) decay power $p$ gives error $\|f-S_nf\|_2\sim n^{-(p-1/2)}$ (sum $\le$ integral); (4) analytic periodic $f$: $|\hat f_k|\le C\rho^{-|k|}$, error $\mathcal O(\rho^{-n})$, faster than any power. (5) Link to the course: a method of order $p$ has error $Ch^p$; Fourier's ``order'' grows with smoothness: \emph{spectral accuracy}. Table~\ref{tab:decay} summarises.}
+
+\annotation{\textbf{[Study]} Part 1 guide \S6; \texttt{notes\_from\_discussions.md} \S12--16. Note the to-do in \texttt{PROJECT\_CONTEXT.md} \S9: label the rows by decay power $p$, not by ``$C^m$'' (the jump row is not the $m=0$ case).}
+
+\annotation{\textbf{[Numbers, verified]} $1/(2-\cos x)$ has $\hat f_k=(2-\sqrt3)^{|k|}/\sqrt3$ exactly, so $\rho=2+\sqrt3\approx3.732$ (poles at $\pm i\,\mathrm{arccosh}\,2=\pm1.317i$). $\rho^{-20}\approx3.6\times10^{-12}$, while a second-order method with $n=20$ only reaches $20^{-2}=2.5\times10^{-3}$.}
+
+\annotation{\textbf{[Intuition]} Every derivative that is smooth buys one extra factor $1/k$; a jump is the ``first rough spot'' and caps the decay. Analytic functions have no rough spot on the real line; the only limit is how far the nearest complex singularity is (that distance sets $\rho$).}
+
+\annotation{\textbf{[Q\&A]} ``Where exactly is periodicity used in $\widehat{(f')}_k=ik\hat f_k$?'' ``What happens if $f$ is not periodic, e.g.\ $e^x$?'' (Periodic extension jumps $\Rightarrow$ $1/|k|$ decay and Gibbs.)}
+
+\begin{table}[H]
+\centering
+\caption{Coefficient decay and $L^2$ error of $S_nf$ by type of function. \emph{[stub]}}
+\label{tab:decay}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Function (periodic extension) & $|\hat f_k|$ & Decay power $p$ & $\|f-S_nf\|_2$ \\
+\midrule
+sawtooth $x$ (jump) & $1/|k|$ & 1 & $\sim n^{-1/2}$ \\
+$|x|$ (kink) & $2/(\pi k^2)$, $k$ odd & 2 & $\sim n^{-3/2}$ \\
+$|\sin x|^3$ (jump in $f'''$) & $\sim k^{-4}$, $k$ even & 4 & $\sim n^{-7/2}$ \\
+$1/(2-\cos x)$ (analytic) & $(2-\sqrt3)^{|k|}/\sqrt3$ & --- & $\mathcal O(\rho^{-n})$, $\rho=2+\sqrt3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\reportfigure{coefficient_decay.png}{0.85}{Magnitude of the Fourier coefficients $|\hat f_k|$ against $k$ for a jump, a kink, a function with a jump in its third derivative, and an analytic function, with reference slopes. \emph{[stub]}}{fig:decay}
+
+\placeholder{[Derivative rule with proof, decay vs smoothness, spectral accuracy, link to order $h^p$.]}

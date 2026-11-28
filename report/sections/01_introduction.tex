@@ -1,0 +1,52 @@
+% ============================================================
+% 1. INTRODUCTION  -  Owner: Sophia
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+
+\annotation{\textbf{[Brief]} ``Motivation'' and the research question. The reader is Miguel: he knows interpolation and finite differences from his own notes, but this topic is new to the course. Start from what the course did and show the gap.}
+
+% ------------------------------------------------------------
+\subsection{Motivation: Approximation as a Choice of Basis}
+\label{sec:motivation}
+\annotation{\textbf{[Owner: Sophia | about 300 words]} \textbf{Write:} polynomial interpolation in the course notes is ``pick a basis, solve for coefficients''. With monomials the system is a Vandermonde (interpolation) or Hilbert (least squares on $[0,1]$) matrix whose condition number explodes (Table~\ref{tab:hilbert}), so small data or rounding errors are hugely amplified. Then the idea of the project in one sentence: if the basis vectors are perpendicular, the system becomes diagonal and every coefficient is one inner product.}
+
+\annotation{\textbf{[Study]} Course notes \emph{Polynomial Interpolation} (Vandermonde, Lagrange/Newton as basis changes, Runge) and \emph{Introduction and Errors} (conditioning). \texttt{docs/notes\_from\_discussions.md} \S7 (Gram matrix).}
+
+\annotation{\textbf{[Intuition]} Finding coordinates on axes that are \emph{nearly parallel} is unstable (a tiny shift of the point moves the coordinates a lot); on \emph{perpendicular} axes each coordinate is just a projection and nothing is amplified. That is the whole difference between $\kappa\approx10^{16}$ and $\kappa=1$.}
+
+\annotation{\textbf{[Formula]} Normal equations $G\mathbf c=\mathbf b$ with Gram matrix $G_{km}=\ip{\phi_m}{\phi_k}$. Monomials on $[0,1]$: $G_{km}=1/(k+m+1)$ (Hilbert). Fourier basis on $[-\pi,\pi]$: $G=2\pi I$. Introduce it in words here; the formal version is in Section~\ref{sec:basis}.}
+
+\annotation{\textbf{[Numbers, verified]} 2-norm condition numbers of the $n\times n$ Hilbert matrix, computed exactly with 60-digit \texttt{mpmath}: $n=4$: $1.55\times10^{4}$; $n=8$: $1.53\times10^{10}$; $n=12$: $1.71\times10^{16}$. Note: \texttt{np.linalg.cond} gives $1.75\times10^{16}$ at $n=12$, because the matrix is too ill-conditioned for double precision to even measure it. Fourier: $\kappa=1$ for every $n$.}
+
+\begin{table}[H]
+\centering
+\caption{Condition number of the least-squares system for degree-$(n-1)$ approximation: monomials on $[0,1]$ (Hilbert matrix $H_n$) vs the Fourier basis (Gram matrix $2\pi I$). \emph{[stub]}}
+\label{tab:hilbert}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$n$ & 4 & 8 & 12 \\
+\midrule
+$\kappa_2(H_n)$ (monomials) & $1.55\times10^{4}$ & $1.53\times10^{10}$ & $1.71\times10^{16}$ \\
+$\kappa_2(2\pi I)$ (Fourier) & 1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{[Motivation text.]}
+
+% ------------------------------------------------------------
+\subsection{Research Question}
+\label{sec:question}
+\annotation{\textbf{[Owner: Sophia | about 150 words]} State the question exactly as approved: \emph{What does approximating functions in an orthogonal Fourier basis gain in accuracy, stability and computational cost, compared with the polynomial interpolation and finite-difference methods covered in class?} Then the three sub-questions (theory / numerical methods / applications) from \texttt{PROJECT\_CONTEXT.md} \S2, each pointing to the section that answers it. Accuracy, stability and cost are the three axes of the final comparison table (Section~\ref{sec:comparison}), so name them clearly here.}
+
+\placeholder{[Research question and sub-questions.]}
+
+% ------------------------------------------------------------
+\subsection{Scope and Structure}
+\label{sec:scope}
+\annotation{\textbf{[Owner: Sophia | about 120 words]} In scope: periodic functions on $[-\pi,\pi]$, the complex form $e^{ikx}$, radix-2 FFT, linear periodic ODE (nonlinear only if A5 is done). Out of scope: the continuous Fourier transform on $\mathbb R$, non-periodic spectral methods (Chebyshev, mentioned as the fix in Section~\ref{sec:limitations}), proofs of completeness (cited, not proved). One sentence per section on what it does; do not just list titles.}
+
+\annotation{\textbf{[Conventions paragraph, short]} Inner product $\ip fg=\int_{-\pi}^{\pi}f\bar g\,dx$ (no $1/2\pi$), so $\|e^{ikx}\|^2=2\pi$; grid $x_j=2\pi j/N$ on $[0,2\pi)$. Warn the reader that books differ by factors of $2\pi$ (\texttt{notes\_from\_discussions.md} \S4).}
+
+\placeholder{[Scope, conventions and structure of the report.]}
