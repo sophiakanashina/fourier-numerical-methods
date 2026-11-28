@@ -31,7 +31,7 @@ Follow the course's pattern for each method: problem → construction → existe
 2. Matrix-factorisation view.
 3. Experiments: own FFT vs `numpy.fft` (correctness); timing naive DFT / own FFT / numpy for $N=2^6..2^{18}$; round-off growth.
 
-**Stability:** unitary ⇒ condition number 1; contrast with Vandermonde/Hilbert ($\kappa(H_{12})\approx1.6\times10^{16}$).
+**Stability:** unitary ⇒ condition number 1; contrast with Vandermonde/Hilbert ($\kappa(H_{12})\approx1.7\times10^{16}$).
 
 ## Part 3: Applications (lead C)
 
