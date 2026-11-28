@@ -1,0 +1,81 @@
+% ============================================================
+% 4. RESULTS AND DISCUSSION
+%    Owners: Sophia (4.1, 4.4), Sandu (4.2), Claudia (4.3, 4.5)
+% ============================================================
+\section{Results and Discussion}
+\label{sec:results}
+
+\annotation{\textbf{[Brief + grading]} ``Main findings'' with numerical results, \emph{and} critical interpretation (part of the ``originality and insight'' criterion). For every figure: (1) what is plotted, (2) what we see, with 1--2 numbers from the script's printed output, (3) \emph{why}, pointing back to a formula in Section~\ref{sec:theory} or~\ref{sec:methods}, (4) anything surprising or a limit (e.g.\ the error floor at $\sim10^{-15}$ is machine precision, not the method). Never quote a number that is not printed by an experiment script.}
+
+% ------------------------------------------------------------
+\subsection{Accuracy of the DFT}
+\label{sec:res-dft}
+\annotation{\textbf{[Owner: Sophia | about 400 words]} \textbf{Figure~\ref{fig:dftconv}:} error vs $N$ for the four test functions. Expected: geometric for $1/(2-\cos x)$ with slope $\log_{10}\rho$ on the semilog plot (compare with $\rho=2+\sqrt3$), algebraic for the others with slopes matching Table~\ref{tab:decay}; the aliasing formula (Eq.~\ref{eq:aliasing}) explains both. \textbf{Figure~\ref{fig:runge}:} equispaced polynomial interpolation of Runge's function diverges near the ends; trigonometric interpolation of $f(\cos\theta)$ converges geometrically. Say this is the Chebyshev idea in disguise \cite{trefethen2013atap}.}
+
+\annotation{\textbf{[Measure off the plot]} Fit the slope of the analytic case and compare with $-\log_{10}(2+\sqrt3)\approx-0.57$ per unit of $N$ (for the coefficient error; check what the script measures). That turns a picture into a quantitative check of the theory: good for ``insight''.}
+
+\reportfigure{dft_convergence.png}{0.95}{Error of the DFT approximation against the number of grid points $N$ for an analytic, a $C^2$-type, a kinked and a discontinuous function: semilog (left) and log-log (right), with reference slopes. \emph{[stub]}}{fig:dftconv}
+
+\reportfigure{runge_trig_vs_poly.png}{0.95}{Runge's function $1/(1+25x^2)$: equispaced polynomial interpolation vs trigonometric interpolation in $\theta$ with $x=\cos\theta$ (left), and maximum error against the number of points (right). \emph{[stub]}}{fig:runge}
+
+\placeholder{[Results and discussion: convergence of the DFT, Runge comparison.]}
+
+% ------------------------------------------------------------
+\subsection{Cost and Stability of the FFT}
+\label{sec:res-fft}
+\annotation{\textbf{[Owner: Sandu | about 350 words]} \textbf{Figure~\ref{fig:timing}:} the naive DFT follows the $N^2$ line, our FFT and NumPy follow $N\log N$; quote the speed-up at the largest $N$ where naive ran, and explain why NumPy is still faster than our FFT by a constant factor (compiled C, iterative, no Python recursion overhead) although the \emph{order} is the same. \textbf{Figure~\ref{fig:roundoff}:} relative error vs $N$; compare with $\varepsilon\log_2N$ and $\varepsilon N$. \textbf{A4:} one sentence with the degree where FFT multiplication beats \texttt{np.convolve}, printed by \texttt{polymult\_demo.py}.}
+
+\annotation{\textbf{[Insight]} Speed comes from the algorithm, accuracy from the approximation: the FFT and the naive DFT give the same coefficients up to round-off, so Figure~\ref{fig:dftconv} does not depend on which one we used.}
+
+\reportfigure{fft_timing.png}{0.8}{Run time against $N$ for the naive DFT, our radix-2 FFT and \texttt{numpy.fft}, with reference lines $\propto N^2$ and $\propto N\log_2N$. \emph{[stub]}}{fig:timing}
+
+\reportfigure{fft_roundoff.png}{0.8}{Relative round-off error of the naive DFT and of our FFT against $N$, compared with $\varepsilon\log_2N$ and $\varepsilon N$. \emph{[stub]}}{fig:roundoff}
+
+\placeholder{[Results and discussion: timing, round-off, polynomial multiplication.]}
+
+% ------------------------------------------------------------
+\subsection{Applications}
+\label{sec:res-apps}
+\annotation{\textbf{[Owner: Claudia | about 500 words]} \textbf{Start with the headline, Figure~\ref{fig:ode}:} spectral error drops to $\sim10^{-15}$ by small $N$ while FD falls along the $N^{-2}$ line; quote both errors at $N=16,32,64,128$ from the script (a small table is fine). Explain: FD is order 2 (Taylor); spectral inherits the geometric decay of $e^{\sin x}$ (analytic). Mention the FD error falls by $\approx4\times$ each time $N$ doubles. \textbf{Figure~\ref{fig:compression}:} error vs kept coefficients $m$; smooth function needs few, non-smooth many; the measured error equals the Parseval prediction exactly. \textbf{Figure~\ref{fig:denoise}:} U-shaped error in the cut-off $K$: small $K$ removes signal (bias), large $K$ keeps noise.}
+
+\annotation{\textbf{[Insight to add]} How many grid points does FD need to match the spectral error at $N=32$? Extrapolate from $Ch^2$: this one number is the most convincing way to state the gain.}
+
+\reportfigure{a3_spectral_vs_fd.png}{0.8}{Maximum error for $-u''+u=g$ with exact solution $u=e^{\sin x}$: Fourier spectral method vs second-order finite differences, against $N$, with an $N^{-2}$ reference line. \emph{[stub]}}{fig:ode}
+
+\reportfigure{a1_compression.png}{0.8}{Relative $L^2$ error against the number of kept Fourier coefficients $m$ for a smooth and a non-smooth function; markers show the Parseval prediction. \emph{[stub]}}{fig:compression}
+
+\reportfigure{a2_denoising.png}{0.95}{Denoising by low-pass filtering: noisy samples and the filtered signal (left), error against the cut-off $K$ (right). \emph{[stub]}}{fig:denoise}
+
+\placeholder{[Results and discussion: spectral ODE vs FD (headline), compression, denoising.]}
+
+% ------------------------------------------------------------
+\subsection{Answer to the Research Question}
+\label{sec:comparison}
+\annotation{\textbf{[Owner: Sophia | about 250 words]} Bring the three axes together in Table~\ref{tab:comparison}, filling each cell with a number from our own results where possible, then 1--2 paragraphs that answer the research question directly. This is the paragraph Miguel will remember.}
+
+\begin{table}[H]
+\centering
+\caption{What the orthogonal Fourier basis gains, by axis. Fill with numbers from Sections~\ref{sec:res-dft}--\ref{sec:res-apps}. \emph{[stub]}}
+\label{tab:comparison}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+ & Course methods (monomial interpolation, finite differences) & Fourier basis (DFT/FFT, spectral) \\
+\midrule
+Accuracy & order $h^p$ fixed by the method (FD: $h^2$); Runge divergence for equispaced polynomials & order grows with smoothness; geometric for analytic $f$ (\placeholder{[number]}) \\
+Stability & $\kappa(H_{12})=1.71\times10^{16}$ & $\kappa=1$ (unitary up to $\sqrt N$) \\
+Cost & $\mathcal O(N^2)$ naive transform / dense solve & $\mathcal O(N\log N)$; ODE solve = one division per mode (\placeholder{[speed-up]}) \\
+Requirement & works on any interval & needs periodicity (or Chebyshev) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\placeholder{[Answer to the research question.]}
+
+% ------------------------------------------------------------
+\subsection{Limitations}
+\label{sec:limitations}
+\annotation{\textbf{[Owner: Claudia | about 250 words | everyone sends Claudia their own strand's limits]} Periodicity: non-periodic $f$ like $e^x$ gets a jump in its extension $\Rightarrow$ $1/|k|$ decay and Gibbs; the fix is Chebyshev ($x=\cos\theta$, still FFT-computable) or even extension/DCT \cite{trefethen2013atap}. Jumps cap accuracy (Gibbs). Radix-2 needs $N=2^m$ (general FFTs exist). Uniform grids only. Variable-coefficient or nonlinear ODEs lose the diagonal structure. Our timings depend on our machine and Python overhead.}
+
+\annotation{\textbf{[Q\&A]} ``When would you not use a Fourier method?''}
+
+\placeholder{[Limitations.]}

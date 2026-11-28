@@ -54,9 +54,9 @@ Best approximation $p=\sum c_m\phi_m$ ⇔ $\langle f-p,\phi_k\rangle=0$ ∀k ⇔
 |---|---|
 | 4 | $1.6\times10^4$ |
 | 8 | $1.5\times10^{10}$ |
-| 12 | $1.6\times10^{16}$ |
+| 12 | $1.7\times10^{16}$ |
 
-Fourier: $\kappa=1$ for every $n$. (`np.linalg.cond(scipy.linalg.hilbert(n))`; good slide.)
+Fourier: $\kappa=1$ for every $n$. (Exact values from 60-digit `mpmath`. `np.linalg.cond(scipy.linalg.hilbert(12))` gives $1.75\times10^{16}$: at this size even computing $\kappa$ in double precision is inaccurate, which is itself the point. Good slide.)
 
 ## 8. Error formula, derived fully
 

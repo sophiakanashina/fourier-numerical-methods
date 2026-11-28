@@ -11,6 +11,7 @@ Numerical Methods final project, IE University 2026–27: Sophia Kanashina, Sand
 2. **Study:** [`study_guides/part1_fourier_approximation.pdf`](study_guides/part1_fourier_approximation.pdf) (everyone now), then [`study_guides/parts2_3_dft_fft_applications.pdf`](study_guides/parts2_3_dft_fft_applications.pdf) (green boxes now, the rest when you start your part).
 3. **Stuck on a derivation?** [`docs/notes_from_discussions.md`](docs/notes_from_discussions.md) has step-by-step answers to questions already asked.
 4. Full plan, presentation outline and Q&A list: [`docs/project_plan.md`](docs/project_plan.md).
+5. **Who does what, today's sprint:** [`docs/workflow.md`](docs/workflow.md). Report skeleton: [`report/`](report/README.md).
 
 ## Using an AI assistant (Claude Code etc.)
 

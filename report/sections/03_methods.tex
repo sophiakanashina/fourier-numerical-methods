@@ -1,0 +1,105 @@
+% ============================================================
+% 3. NUMERICAL METHODS
+%    Owners: Sophia (3.1), Sandu (3.2, 3.4), Claudia (3.3)
+% ============================================================
+\section{Numerical Methods}
+\label{sec:methods}
+
+\annotation{\textbf{[Brief]} ``Methods'': how the coefficients are computed, how fast, and how they are used. Every choice needs a reason. No results here: those go in Section~\ref{sec:results}. Map onto the course's four questions for every method: \emph{conditioning, stability, convergence, order}. Main study source: \texttt{study\_guides/parts2\_3\_dft\_fft\_applications.pdf}.}
+
+% ------------------------------------------------------------
+\subsection{The DFT as an Approximation}
+\label{sec:dft}
+\annotation{\textbf{[Owner: Sophia | about 550 words]} \textbf{Write, in this order:} (1) the coefficient integral cannot be computed exactly from samples, so apply the trapezoidal rule on $N$ equispaced points: that \emph{is} the DFT (Eq.~\ref{eq:dft}); (2) discrete orthogonality: sampled exponentials are still exactly orthogonal on the grid, so the DFT matrix $F$ satisfies $F^*F=NI$ and $\kappa_2(F)=1$ (tested in \texttt{tests/test\_transforms.py}); (3) the price, aliasing: on the grid $e^{i(k+N)x_j}=e^{ikx_j}$, which gives the exact error formula $\tilde f_k=\sum_{p}\hat f_{k+pN}$ and the bound $|\tilde f_k-\hat f_k|\le\sum_{p\ne0}|\hat f_{k+pN}|$: the DFT error is again ``size of the tail'', so Section~\ref{sec:decay} predicts how fast it converges; (4) trigonometric interpolation: the DFT coefficients define the unique interpolant in $\T$ through the samples (existence/uniqueness as in the interpolation notes; odd $N=2n+1$ or the Nyquist split for even $N$), with error at most twice the truncation error.}
+
+\annotation{\textbf{[Study]} Parts 2--3 guide \S2; course notes \emph{Numerical Integration} (trapezoidal rule, its $\mathcal O(h^2)$ error and why it is much better for periodic functions); Trefethen and Weideman \cite{trefethen2014trapezoidal} (sections 1--3 are enough).}
+
+\annotation{\textbf{[Course link]} The trapezoidal rule is $\mathcal O(h^2)$ in the notes (Euler--Maclaurin: the error terms are differences of derivatives at the two endpoints). For a smooth \emph{periodic} integrand those endpoint terms cancel at every order, which is why it becomes spectrally accurate here. Interpolation: same existence/uniqueness questions as polynomial interpolation, but now with a $\kappa=1$ system.}
+
+\annotation{\textbf{[Intuition]} Aliasing = the wagon-wheel effect in films: a frequency above what the grid can see is indistinguishable from a low one, so its coefficient is added onto the low one. Figure~\ref{fig:aliasing} (optional) shows $\sin 9x$ and $\sin x$ agreeing at all 8 grid points.}
+
+\annotation{\textbf{[Q\&A]} ``Why is the trapezoidal rule so accurate for periodic functions but only $\mathcal O(h^2)$ otherwise?'' ``Why is the DFT well conditioned while Vandermonde is not?''}
+
+\ifannotated
+\annotation{\textbf{[OPTIONAL formula block]}}
+\begin{equation}
+\tilde f_k=\frac1N\sum_{j=0}^{N-1}f(x_j)\,e^{-ikx_j},\qquad x_j=\frac{2\pi j}{N},
+\label{eq:dft}
+\end{equation}
+\begin{equation}
+\tilde f_k=\sum_{p=-\infty}^{\infty}\hat f_{k+pN}
+\quad\Longrightarrow\quad
+|\tilde f_k-\hat f_k|\le\sum_{p\ne0}|\hat f_{k+pN}|.
+\label{eq:aliasing}
+\end{equation}
+\fi
+
+\ifannotated
+\annotation{\textbf{[OPTIONAL figure, Sophia]} Aliasing demo: one picture explains Eq.~\ref{eq:aliasing}. Good for the slides even if dropped from the report.}
+\reportfigure{aliasing_demo.png}{0.7}{$\sin 9x$ and $\sin x$ sampled on $N=8$ grid points take identical values: frequency $9=1+N$ is aliased onto frequency $1$. \emph{[stub]}}{fig:aliasing}
+\fi
+
+\placeholder{[DFT as trapezoidal rule, discrete orthogonality and conditioning, aliasing, trigonometric interpolation.]}
+
+% ------------------------------------------------------------
+\subsection{The FFT as an Algorithm}
+\label{sec:fft}
+\annotation{\textbf{[Owner: Sandu | about 450 words]} \textbf{Write:} (1) the naive DFT is a matrix--vector product, $\mathcal O(N^2)$; (2) radix-2 Cooley--Tukey \cite{cooley1965algorithm}: split into even and odd samples, two half-size DFTs, combine with the twiddle factors $\omega^k=e^{-2\pi ik/N}$ (the ``butterfly'', Eq.~\ref{eq:butterfly}); (3) cost recurrence $T(N)=2T(N/2)+cN\Rightarrow T(N)=\mathcal O(N\log_2N)$, with the recursion tree argument ($\log_2N$ levels, $cN$ work each); (4) the FFT is the \emph{same} numbers as the DFT, only computed faster: it does not change the accuracy of the approximation, only round-off (error growth $\sim\varepsilon\log_2N$ for the FFT vs up to $\sim\varepsilon N$ for naive summation \cite[Ch.~24]{higham2002accuracy}); (5) our implementation is \texttt{fft\_radix2} in \texttt{src/fourier/transforms.py}, checked against NumPy \cite{harris2020numpy}.}
+
+\annotation{\textbf{[Study]} Parts 2--3 guide \S3; Higham \cite[Ch.~24]{higham2002accuracy} for round-off. The code in \texttt{transforms.py} is 10 lines: be able to walk through it line by line.}
+
+\annotation{\textbf{[Formula $\to$ code]} Say which code line implements which equation: the two recursive calls are $E_k,O_k$; \texttt{w = exp(-2j*pi*arange(N//2)/N)} is $\omega^k$; the final \texttt{concatenate} is Eq.~\ref{eq:butterfly}.}
+
+\annotation{\textbf{[Intuition]} Divide and conquer, like merge sort: halving the problem $\log_2N$ times, with linear work to stitch the halves back. For $N=2^{20}$: $N^2\approx10^{12}$ vs $N\log_2N\approx2\times10^7$ operations, a factor $\sim5\times10^4$.}
+
+\annotation{\textbf{[Q\&A]} ``Why does the FFT not change the accuracy of the DFT?''}
+
+\ifannotated
+\annotation{\textbf{[OPTIONAL formula block]} Raw (unnormalised) DFT $S_k=\sum_j f_je^{-2\pi ijk/N}$, $E,O$ the DFTs of the even and odd samples:}
+\begin{equation}
+S_k=E_k+\omega^kO_k,\qquad S_{k+N/2}=E_k-\omega^kO_k,\qquad \omega=e^{-2\pi i/N},\quad k=0,\dots,\tfrac N2-1.
+\label{eq:butterfly}
+\end{equation}
+\fi
+
+\ifannotated
+\annotation{\textbf{[OPTIONAL: algorithm environment]} The template supports \texttt{algorithm}/\texttt{algpseudocode}; a 6-line pseudocode of the recursive FFT can replace the formula block.}
+\fi
+
+\placeholder{[Naive DFT cost, Cooley--Tukey derivation, cost recurrence, round-off, our implementation.]}
+
+% ------------------------------------------------------------
+\subsection{Spectral Methods and Applications}
+\label{sec:apps}
+\annotation{\textbf{[Owner: Claudia | about 550 words]} \textbf{Write:} (1) spectral differentiation: multiply the coefficients by $ik$ and transform back (from the derivative rule, Section~\ref{sec:decay}); zero the Nyquist mode for odd derivatives with even $N$, and say why (that mode has no well-defined real derivative on the grid); (2) A3: the periodic ODE $-u''+u=g$ becomes $(1+k^2)\hat u_k=\hat g_k$, one division per mode (Eq.~\ref{eq:ode}); the comparison method is second-order central finite differences, a circulant linear system (Eq.~\ref{eq:fd}); manufactured solution $u=e^{\sin x}$, so $g=e^{\sin x}\sin x\,(1+\sin x)$ (checked symbolically and numerically); (3) A1 compression: keep the $m$ largest coefficients, error given exactly by Parseval; (4) A2 denoising: low-pass filter $|k|\le K$, trade-off in $K$; (5) A4 polynomial multiplication (B's code, Claudia or Sandu writes 2--3 sentences): product of polynomials = convolution of coefficient vectors = pointwise product after zero-padded FFT, $\mathcal O(n\log n)$ instead of $\mathcal O(n^2)$.}
+
+\annotation{\textbf{[Study]} Parts 2--3 guide \S4; Trefethen \cite[Ch.~1--3]{trefethen2000spectral}; course notes \emph{Numerical Integration} (finite-difference formulas and their $\mathcal O(h^2)$ error).}
+
+\annotation{\textbf{[Course link]} FD replaces $u''$ by a local 3-point formula with error $\mathcal O(h^2)$ (Taylor). The spectral method uses \emph{all} points (a global interpolant) and inherits the decay rate of Section~\ref{sec:decay}. If A5 is done: the nonlinear version becomes a nonlinear system solved by Newton's method for systems (Rootfinding notes \S8.4); check quadratic convergence.}
+
+\annotation{\textbf{[Intuition]} In the Fourier basis, differentiation is \emph{diagonal} (each $e^{ikx}$ is an eigenfunction of $d/dx$ with eigenvalue $ik$), so solving the ODE is as easy as dividing numbers. FD works in the ``point'' basis, where differentiation couples neighbours, so you solve a linear system.}
+
+\annotation{\textbf{[Q\&A]} ``When would you \emph{not} use a Fourier method?'' (non-periodic data, jumps, non-uniform grids, variable coefficients make the system non-diagonal.)}
+
+\ifannotated
+\annotation{\textbf{[OPTIONAL formula block]}}
+\begin{equation}
+-u''+u=g\quad\Longrightarrow\quad(1+k^2)\,\hat u_k=\hat g_k,\qquad \hat u_k=\frac{\hat g_k}{1+k^2},
+\label{eq:ode}
+\end{equation}
+\begin{equation}
+\frac{-u_{j-1}+2u_j-u_{j+1}}{h^2}+u_j=g_j,\qquad j=0,\dots,N-1,\quad u_{-1}=u_{N-1},\ u_N=u_0,\quad h=\frac{2\pi}{N}.
+\label{eq:fd}
+\end{equation}
+\fi
+
+\placeholder{[Spectral differentiation, the ODE solvers (spectral and FD), compression, denoising, polynomial multiplication.]}
+
+% ------------------------------------------------------------
+\subsection{Experimental Setup}
+\label{sec:setup}
+\annotation{\textbf{[Owner: Sandu | about 200 words]} \textbf{Write:} test functions and why each one (analytic / finite smoothness / kink / jump / non-periodic counterexample $e^x$), error measures (max error on the grid or on a fine grid, relative), range of $N$, how timings were measured (best of several repeats, machine and Python/NumPy versions), random seed for the noise. Software: Python with NumPy \cite{harris2020numpy}, SciPy \cite{virtanen2020scipy}, Matplotlib \cite{hunter2007matplotlib}; code and tests on GitHub (Appendix~\ref{app:repro}).}
+
+\annotation{\textbf{[Optional table]} One small table: function, formula, smoothness, expected decay. Can be merged with Table~\ref{tab:decay} to save space.}
+
+\placeholder{[Test functions, error measures, timing method, software.]}

@@ -1,0 +1,111 @@
+% ============================================================
+% FOURIER APPROXIMATION - FINAL REPORT (due 16 December 2026, Turnitin)
+% Built from the official BAM project template (bam-project.cls v1.2, unchanged).
+%
+% WHILE WRITING:  \documentclass[annotated,onecolumn]{bam-project}
+%                 -> blue guidance boxes + grey placeholders are visible.
+% TO CHECK LENGTH: switch to [clean,onecolumn] and recompile.
+% BEFORE SUBMIT:  [clean,onecolumn], every box and placeholder gone, all
+%                 OPTIONAL figures/formula blocks either kept on purpose or deleted.
+%
+% LAYOUT: one column (agreed). The brief gives no length limit, only "brief":
+%         we aim for about 10 pages from Section 1 to the end of Section 5.
+%
+% WHO WRITES WHAT (owner shown in every box as [Owner: ...]; full table in README.md):
+%   Sophia  (A) - abstract, 1 introduction, 3.1 DFT, 4.1 DFT results,
+%                 4.4 answer to the research question, Appendix B, teamwork paragraph
+%   Sandu   (B) - 2.1-2.3 theory (vectors, basis, best approximation),
+%                 3.2 FFT, 3.4 experimental setup, 4.2 FFT results, 5 conclusions
+%   Claudia (C) - 2.4-2.5 theory (convergence, Gibbs, smoothness vs decay),
+%                 3.3 spectral methods and applications, 4.3 application results,
+%                 4.5 limitations
+%   Everyone   - own entry in the declaration; read the whole report at the end.
+%
+% FIGURES: \reportfigure looks in report/figures/ first, then in the repo's
+% figures/ folder (so it works both locally and on Overleaf). A missing figure
+% shows a grey box with its file name instead of breaking the build.
+% On Overleaf: upload the PNGs from the repo's figures/ into report/figures/.
+%
+% NUMBERS: every number in the boxes was checked (code run or exact formula).
+% New numbers must come from an experiment script's printed output, not memory.
+%
+% CITING (numbered, template default amsplain; the brief sets no style):
+%   \cite{trefethen2000spectral}        -> [7]
+%   \cite[Ch.~3]{trefethen2000spectral} -> [7, Ch. 3]
+%   Keys are in references.bib.
+% ============================================================
+\documentclass[annotated,onecolumn]{bam-project}
+
+% ============================================================
+% PROJECT METADATA
+% ============================================================
+\BAMtitle{Fourier Approximation as an Orthogonal Basis Method: Theory, DFT/FFT, and Applications}
+\BAMshorttitle{Fourier Approximation as an Orthogonal Basis Method}
+\BAMcourse{Numerical Methods}
+\BAMteam{Sophia Kanashina\\[0.2em]Sandu\\[0.2em]Claudia}
+\BAMinstructors{Miguel Vaquero}
+\BAMsubmissiondate{16 December 2026}
+% Semester/year are computed from the compile date (Dec 2026 -> Fall 2026--2027).
+
+% Numbered mathematical bibliography style (template default).
+\BAMbibliographystyle{amsplain}
+\BAMbibliographyfile{references}
+
+\newif\ifBAMshowtoc
+\BAMshowtocfalse
+
+% ------------------------------------------------------------
+% Project macros
+% ------------------------------------------------------------
+% \reportfigure{file.png}{width as fraction of \linewidth}{caption}{label}
+\newcommand{\reportfigure}[4]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figures/#1}{\includegraphics[width=#2\linewidth]{figures/#1}}{%
+      \IfFileExists{../figures/#1}{\includegraphics[width=#2\linewidth]{../figures/#1}}{%
+        \fbox{\parbox[c][0.22\textheight][c]{#2\linewidth}{\centering\small
+          \textit{Figure not generated yet}\\[0.4em]\texttt{figures/\detokenize{#1}}}}}}
+    \caption{#3}
+    \label{#4}
+  \end{figure}}
+\newcommand{\T}{\mathcal{T}}             % space of trigonometric polynomials
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+
+\begin{document}
+
+\makebamtitle
+\BAMannotationnotice
+
+\ifannotated
+\section*{How to Use This Skeleton}
+\annotation{\textbf{[Read first]} Each section file in \texttt{sections/} has blue boxes saying \emph{who} writes it, \emph{what} goes there, \emph{what to study} first, which \emph{formulas}, \emph{figures} and \emph{intuition} make it better, the \emph{course link}, and which rehearsal \emph{question} it prepares you for. Grey italic text is a placeholder: replace it with your own text. Boxes and placeholders disappear when the class option is switched to \texttt{clean}.}
+
+\annotation{\textbf{[Rules]} (1) AI may not write the submitted prose: write every paragraph yourself; AI may only help with structure, checks and readability, and every use goes in the declaration. (2) Results are discussed where they are presented (Section~4 is ``Results and Discussion''). (3) Background lives in Section~2 (theory) and the Introduction. (4) Cite every result, method, software and borrowed idea with \texttt{\textbackslash cite\{key\}}. (5) Every figure, table and equation must be introduced and discussed in the text; a caption alone is not enough. (6) Include the GitHub link.}
+
+\annotation{\textbf{[The storyline: every section serves it]} Interpolation is choosing a basis and solving for coefficients $\to$ monomials give an ill-conditioned system $\to$ an \emph{orthogonal} basis makes the system diagonal $\to$ $e^{ikx}$ is orthogonal, the truncated Fourier series is the best $L^2$ approximation, and its error is the size of the dropped coefficients $\to$ smoothness gives fast decay (spectral accuracy) $\to$ sampling gives the DFT, still exactly orthogonal ($\kappa=1$), price: aliasing $\to$ the FFT computes it in $\mathcal O(N\log N)$ $\to$ applications, ending with the spectral ODE solver vs finite differences. \textbf{Geometry is the backbone:} projections, Pythagoras, ``perpendicular vs nearly parallel axes''.}
+
+\annotation{\textbf{[Figures]} Figures marked \textbf{RECOMMENDED} are live in the document. Figures and formula blocks marked \textbf{OPTIONAL} sit inside \texttt{\textbackslash ifannotated \ldots\ \textbackslash fi}, so they show now but vanish in \texttt{clean} mode: to keep one, delete its \texttt{\textbackslash ifannotated} and \texttt{\textbackslash fi} lines. Captions marked \emph{[stub]} are factual placeholders: rewrite them in your own words. Figure files and the scripts that make them are listed in \texttt{docs/workflow.md}.}
+
+\annotation{\textbf{[Figure inventory]} Theory: projection sketch (TikZ, already drawn), \texttt{coefficient\_decay.png} (B), \texttt{gibbs\_sawtooth.png} (exists). DFT: \texttt{dft\_convergence.png}, \texttt{runge\_trig\_vs\_poly.png} (A), \texttt{aliasing\_demo.png} (A, optional). FFT: \texttt{fft\_timing.png}, \texttt{fft\_roundoff.png} (B). Applications: \texttt{a3\_spectral\_vs\_fd.png} (C, headline), \texttt{a1\_compression.png}, \texttt{a2\_denoising.png} (C). Tables: conditioning (Section~1, numbers verified), decay vs smoothness (Section~2.5), the final comparison (Section~4.4).}
+
+\annotation{\textbf{[Length budget]} About 4{,}000 words plus 8--9 figures and 3 tables fills roughly 10 pages in one column. Word targets are given per subsection; check the real page count in \texttt{clean} mode as we go.}
+\fi
+
+\input{sections/00_abstract}
+
+\ifBAMshowtoc
+  \BAMtableofcontents
+\fi
+
+\input{sections/01_introduction}
+\input{sections/02_theory}
+\input{sections/03_methods}
+\input{sections/04_results}
+\input{sections/05_conclusions}
+
+\BAMprintbibliography
+
+\input{sections/98_declaration}
+\input{sections/99_appendix}
+
+\end{document}
