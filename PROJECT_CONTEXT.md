@@ -92,6 +92,7 @@ PROJECT_CONTEXT.md        <- this file
 README.md                 <- quick start
 docs/
   project_plan.md         <- full plan incl. presentation outline & Q&A list
+  project_plan_original_oct22.pdf <- first version of the plan (Oct 22)
   email_to_professor.md   <- confirmation email (sent Nov 12)
   notes_from_discussions.md <- step-by-step explanations of things we got stuck on
 study_guides/             <- LaTeX study guides (PDF + .tex source)
@@ -149,4 +150,4 @@ presentation/             <- slides
 - N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., SIAM 2002, Ch. 24.
 - J. W. Cooley, J. W. Tukey, Math. Comp. 19 (1965), 297–301.
 - Videos: 3Blue1Brown [Fourier series](https://www.youtube.com/watch?v=r6sGWTCMz2k), [Fourier transform](https://www.youtube.com/watch?v=spUNpyF58BY); Steve Brunton [Fourier Series Part 1](https://www.youtube.com/watch?v=MB6XGQWLV04); Reducible [FFT](https://www.youtube.com/watch?v=h7apO7q16V0).
-- Course notes (M. Vaquero): Introduction and Errors, Polynomial Interpolation, Rootfinding (`course_materials/`).
+- Course notes (M. Vaquero): Introduction and Errors, Polynomial Interpolation, Rootfinding, Numerical Integration (`course_materials/`).
