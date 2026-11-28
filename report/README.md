@@ -31,7 +31,7 @@ Final report (30% of the grade), due **16 December 2026** on Turnitin. Official 
 | Declaration: teamwork paragraph / own entries | Sophia / everyone | |
 | Appendix A proofs (optional) / B reproducibility | owners / Sophia | |
 
-Rough total: about 4,000 words plus 8–9 figures and 3 tables, which is about 10 pages in one column. The brief only says "brief", so this is our own target.
+The brief sets no length, only "brief". We aim for the **shortest report that loses nothing**: the word counts above are upper bounds (about 4,000 words, ~10 pages in one column), not targets to fill.
 
 **AI may not write the submitted prose.** Write your paragraphs yourself; the boxes are guidance, not text to copy.
 

@@ -6,6 +6,7 @@
 
 \annotation{\textbf{[Brief]} ``Motivation'' and the research question. The reader is Miguel: he knows interpolation and finite differences from his own notes, but this topic is new to the course. Start from what the course did and show the gap.}
 
+
 % ------------------------------------------------------------
 \subsection{Motivation: Approximation as a Choice of Basis}
 \label{sec:motivation}
@@ -19,19 +20,30 @@
 
 \annotation{\textbf{[Numbers, verified]} 2-norm condition numbers of the $n\times n$ Hilbert matrix, computed exactly with 60-digit \texttt{mpmath}: $n=4$: $1.55\times10^{4}$; $n=8$: $1.53\times10^{10}$; $n=12$: $1.71\times10^{16}$. Note: \texttt{np.linalg.cond} gives $1.75\times10^{16}$ at $n=12$, because the matrix is too ill-conditioned for double precision to even measure it. Fourier: $\kappa=1$ for every $n$.}
 
-\begin{table}[H]
-\centering
-\caption{Condition number of the least-squares system for degree-$(n-1)$ approximation: monomials on $[0,1]$ (Hilbert matrix $H_n$) vs the Fourier basis (Gram matrix $2\pi I$). \emph{[stub]}}
-\label{tab:hilbert}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-$n$ & 4 & 8 & 12 \\
-\midrule
-$\kappa_2(H_n)$ (monomials) & $1.55\times10^{4}$ & $1.53\times10^{10}$ & $1.71\times10^{16}$ \\
-$\kappa_2(2\pi I)$ (Fourier) & 1 & 1 & 1 \\
-\bottomrule
-\end{tabular}
-\end{table}
+
+Throughout our degree so far we have come across Fourier series as a name, a concept we had not yet had the chance to study. This semester two of us took Geometry, where we learned about orthogonal projections, and the same intuition appeared in this course, when we used Legendre polynomials, which are orthogonal, to find the nodes of Gaussian quadrature~\cite{vaquero2026integration}. This sparked our curiosity to study projections of functions onto an orthogonal basis, which is exactly what Fourier series do. Conveniently for us, Fourier series are rarely computed directly from their definition: in practice, the coefficients are computed from samples of the function with numerical methods such as the DFT (Discrete Fourier Transform) and the FFT (Fast Fourier Transform)~\cite{cooley1965algorithm}.
+
+In this course, we studied polynomial interpolation as expressing a function in a certain basis: we pick a basis and solve a linear system for the coefficients, so that the polynomial matches the function at the nodes~\cite{vaquero2026interpolation}. The choice of basis decides how hard this system is. With the plain monomials $1, x, x^2, \dots$ it is the Vandermonde system, whose matrix is full, with rows $(1, x_i, x_i^2, \dots)$~\cite[Ch.~22]{higham2002accuracy}; the Newton basis $1, (x-x_0), (x-x_0)(x-x_1), \dots$ makes it triangular, which is what the divided-difference table solves step by step, and the Lagrange basis makes it trivial (its matrix is the identity). However, approximating a whole function, not just its values at some points, makes the task different. The best approximation is the one whose error is orthogonal to every basis function~\cite{vaquero2026integration}. Writing this condition for each basis function $\phi_k$ gives the Gram system
+\[
+\sum_{m} \langle \phi_m, \phi_k \rangle\, c_m = \langle f, \phi_k \rangle \quad \text{for every } k,
+\]
+whose matrix, the Gram matrix, contains the inner products between the basis functions. For monomials this matrix becomes ill-conditioned very quickly as we add more of them, because high powers of $x$ look almost the same, so small rounding errors get hugely amplified~\cite[Ch.~9]{suli2003intro}.
+
+Fourier approximation shifts the perspective to a geometric one. When the basis is orthogonal, the Gram matrix is diagonal, so instead of solving a system, all that is left is to take one inner product and divide by the squared norm of the basis function:
+\[
+c_k = \frac{\langle f, \phi_k \rangle}{\langle \phi_k, \phi_k \rangle}.
+\]
+The Fourier basis $e^{ikx}$ is exactly such an orthogonal basis of the Hilbert space $L^2$~\cite{stein2003fourier}, so finding its coefficients requires no linear system at all.
+% TODO (new paragraph, ~80-110 words): the NUMERICAL reason, the one the whole report builds on.
+%  1. In the course, interpolation/approximation = pick a basis, then solve a linear system for the coefficients.
+%  2. With monomials 1, x, x^2, ... the system is a Vandermonde (interpolation) or Hilbert (least squares) matrix.
+%     Its condition number explodes: point to Table~\ref{tab:hilbert}
+%     (n = 4: 1.55e4, n = 12: 1.71e16, i.e. errors amplified up to ~10^16 times, all digits lost).
+%  3. Why (intuition): monomials become nearly parallel, so finding coordinates is unstable.
+%  4. Fix: with a perpendicular (orthogonal) basis the system becomes diagonal, each coefficient is one
+%     inner product, and kappa = 1. The Fourier basis e^{ikx} is exactly that.
+%  -> Cite the course notes: \cite{vaquero2026interpolation}
+
 
 \placeholder{[Motivation text.]}
 
@@ -40,7 +52,17 @@ $\kappa_2(2\pi I)$ (Fourier) & 1 & 1 & 1 \\
 \label{sec:question}
 \annotation{\textbf{[Owner: Sophia | about 150 words]} State the question exactly as approved: \emph{What does approximating functions in an orthogonal Fourier basis gain in accuracy, stability and computational cost, compared with the polynomial interpolation and finite-difference methods covered in class?} Then the three sub-questions (theory / numerical methods / applications) from \texttt{PROJECT\_CONTEXT.md} \S2, each pointing to the section that answers it. Accuracy, stability and cost are the three axes of the final comparison table (Section~\ref{sec:comparison}), so name them clearly here.}
 
-\placeholder{[Research question and sub-questions.]}
+This allowed us to make Fourier approximation the topic of our Numerical Methods group project: we learnt about Fourier approximation and the numerical methods associated with it, their error bounds, convergence and other properties we have seen in the course, and studied some of their most popular applications. We therefore ask the following research question:
+\begin{quote}
+\emph{What do we gain, in accuracy, stability and computational cost, by approximating periodic functions in an orthogonal Fourier basis instead of with the polynomial interpolation and finite-difference methods covered in class?}
+\end{quote}
+We answer it through three sub-questions, one for each part of the project:
+\begin{enumerate}
+  \item \emph{Theory:} why is the truncated Fourier series the best $L^2$ approximation of a periodic function, and how does its error depend on the smoothness of the function? (Section~\ref{sec:theory})
+  \item \emph{Numerical methods:} how accurately does the DFT approximate the Fourier coefficients, why is it well conditioned, and how does the FFT reduce the cost from $\mathcal{O}(N^2)$ to $\mathcal{O}(N\log N)$? (Sections~\ref{sec:dft}, \ref{sec:fft}, \ref{sec:res-dft} and~\ref{sec:res-fft})
+  \item \emph{Applications:} how do these properties play out in compression, denoising, fast polynomial multiplication and the solution of a periodic differential equation, compared with finite differences? (Sections~\ref{sec:apps} and~\ref{sec:res-apps})
+\end{enumerate}
+Section~\ref{sec:comparison} brings the three together and compares accuracy, stability and cost side by side.
 
 % ------------------------------------------------------------
 \subsection{Scope and Structure}
@@ -49,4 +71,17 @@ $\kappa_2(2\pi I)$ (Fourier) & 1 & 1 & 1 \\
 
 \annotation{\textbf{[Conventions paragraph, short]} Inner product $\ip fg=\int_{-\pi}^{\pi}f\bar g\,dx$ (no $1/2\pi$), so $\|e^{ikx}\|^2=2\pi$; grid $x_j=2\pi j/N$ on $[0,2\pi)$. Warn the reader that books differ by factors of $2\pi$ (\texttt{notes\_from\_discussions.md} \S4).}
 
-\placeholder{[Scope, conventions and structure of the report.]}
+
+Our project concentrates on the Fourier approximation of periodic functions on $[-\pi,\pi]$, using the complex basis functions $e^{ikx}$ rather than only the real sines and cosines. We study the convergence of Fourier series, the Gibbs phenomenon, and how fast the approximation error decays, expressed in big-$\mathcal{O}$ notation. We then study the numerical methods associated with Fourier series: in practice, the coefficients are not computed directly from their defining integrals but from samples of the function, using the DFT and the FFT.
+
+Our scope does not include the continuous Fourier transform on the whole real line or non-periodic problems. We also do not prove every result we use, such as the completeness of the trigonometric basis in $L^2$: these results are stated and the sources where they are proven are cited~\cite{stein2003fourier}.
+
+Since books differ in where they place the factor $2\pi$, we fix the following conventions:
+\begin{itemize}
+  \item inner product $\langle f, g \rangle = \int_{-\pi}^{\pi} f(x)\,\overline{g(x)}\,dx$ (without a factor $\frac{1}{2\pi}$), so that $\|e^{ikx}\|_2^2 = 2\pi$;
+  \item Fourier coefficients $\hat f_k = \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,e^{-ikx}\,dx$, for $k \in \mathbb{Z}$;
+  \item partial sum $S_n f(x) = \sum_{|k| \le n} \hat f_k\, e^{ikx}$;
+  \item the complex form is used throughout; the real form with $\cos kx$ and $\sin kx$ appears only for intuition.
+\end{itemize}
+
+Section~\ref{sec:theory} builds the theory of Fourier approximation, which Section~\ref{sec:methods} turns into numerical methods: the DFT, the FFT, and spectral methods for compression, denoising, polynomial multiplication and a periodic ODE. Section~\ref{sec:results} presents and discusses the numerical results and answers the research question, and Section~\ref{sec:conclusion} concludes.
