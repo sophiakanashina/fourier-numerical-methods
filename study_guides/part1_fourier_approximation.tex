@@ -1,0 +1,514 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- packages ----------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+
+% ---------- colours ----------
+\definecolor{accent}{HTML}{1F4E9A}
+\definecolor{defbg}{HTML}{EEF3FB}
+\definecolor{thmbg}{HTML}{FBEFF3}
+\definecolor{thmframe}{HTML}{B03A5B}
+\definecolor{exbg}{HTML}{EEF7EE}
+\definecolor{exframe}{HTML}{3A7D44}
+\definecolor{notebg}{HTML}{FFF6E5}
+\definecolor{noteframe}{HTML}{C98A1B}
+
+% ---------- headings ----------
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 1ex}{1.2ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\color{accent}Numerical Methods \textperiodcentered{} Final project}
+\rhead{\small Part 1 study guide: Fourier approximation}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% ---------- boxes ----------
+\newtcolorbox{definition}[1]{enhanced,breakable,colback=defbg,colframe=accent,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries,title={Definition: #1}}
+\newtcolorbox{theorem}[1]{enhanced,breakable,colback=thmbg,colframe=thmframe,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries,title={Theorem: #1}}
+\newtcolorbox{example}[1]{enhanced,breakable,colback=exbg,colframe=exframe,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries,title={Example: #1}}
+\newtcolorbox{coursenote}{enhanced,breakable,colback=notebg,colframe=noteframe,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries,title={Link to the course notes}}
+
+\newcommand{\step}[1]{\par\smallskip\textbf{\color{accent}Step #1.}\ }
+
+% ---------- macros ----------
+\newcommand{\ip}[2]{\left\langle #1,\, #2 \right\rangle}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Ltwo}{L^2(-\pi,\pi)}
+\newcommand{\dx}{\,\mathrm{d}x}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\Tn}{\mathcal{T}_n}
+
+\begin{document}
+
+% ---------- title ----------
+\begin{center}
+  {\color{accent}\rule{\linewidth}{1pt}}\\[6pt]
+  {\LARGE\bfseries Fourier Approximation}\\[4pt]
+  {\large Part 1 study guide: from functions as vectors to spectral accuracy}\\[6pt]
+  {\small Sophia Kanashina, Sandu, Claudia \textperiodcentered{} Numerical Methods, IE University \textperiodcentered{} November 2026}\\[2pt]
+  {\color{accent}\rule{\linewidth}{1pt}}
+\end{center}
+
+\section*{How to use this guide}
+
+Watch the two 3Blue1Brown videos first, then work through Sections 1--6 with pen and paper. Redo every derivation yourself; each one is written out one step at a time so nothing is skipped. Total time is about 4--5 hours.
+
+The whole guide follows one idea:
+\begin{center}
+\fbox{\parbox{0.86\linewidth}{\centering
+\emph{Functions are vectors, the functions $\e^{ikx}$ are perpendicular axes,\\
+and a Fourier coefficient is a coordinate.}}}
+\end{center}
+Best approximation, Parseval's identity and the convergence rates are then ordinary linear algebra in that picture. After this guide you are ready to start Part~2 (DFT and FFT) and Part~3 (applications).
+
+\subsection*{Videos}
+
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}c X c l@{}}
+\toprule
+\# & Video & Length & When \\
+\midrule
+1 & \href{https://www.youtube.com/watch?v=r6sGWTCMz2k}{But what is a Fourier series? From heat flow to drawing with circles} (3Blue1Brown) & 25 min & before reading \\
+2 & \href{https://www.youtube.com/watch?v=spUNpyF58BY}{But what is the Fourier Transform? A visual introduction} (3Blue1Brown) & 21 min & before reading \\
+3 & \href{https://www.youtube.com/watch?v=MB6XGQWLV04}{Fourier Series: Part 1} (Steve Brunton, Univ.\ of Washington) & 12 min & with Section 1 \\
+4 & \href{https://www.youtube.com/watch?v=h7apO7q16V0}{The Fast Fourier Transform (FFT): Most Ingenious Algorithm Ever?} (Reducible) & 28 min & start of Part 2 \\
+\bottomrule
+\end{tabularx}
+
+Video 1 shows complex exponentials as rotating arrows and how a coefficient is pulled out by an integral, which is exactly Section~3 below. Video~2 shows the ``winding'' picture of picking out one frequency. Video~3 uses the same inner-product language as this guide. Video~4 derives the FFT through polynomial multiplication (useful for application A4). Both 3Blue1Brown videos have written versions with interactive figures: \href{https://www.3blue1brown.com/lessons/fourier-series}{Fourier series lesson}, \href{https://www.3blue1brown.com/lessons/fourier-transforms}{Fourier transform lesson}.
+
+\textbf{Convention.} We work on the interval $[-\pi,\pi]$ and think of every function as $2\pi$-periodic, so the point $x=\pi$ is glued to $x=-\pi$.
+
+% =====================================================================
+\section{Functions as vectors}
+
+Functions can be added and multiplied by numbers, just like vectors. Once we also give them a dot product, all the geometry of $\R^n$ (lengths, angles, projections) becomes available.
+
+\step{1} Recall the dot product and length in $\R^n$: multiply matching components and add,
+\[
+  \mathbf u\cdot\mathbf v=\sum_{j=1}^{n}u_j v_j,
+  \qquad
+  \norm{\mathbf u}=\sqrt{\mathbf u\cdot\mathbf u}.
+\]
+
+\step{2} A function $f$ is a ``vector'' with one component $f(x)$ for every $x\in[-\pi,\pi]$. The index $j$ becomes the continuous variable $x$, and the sum becomes an integral.
+
+\begin{definition}{inner product, norm, distance}
+For (possibly complex-valued) functions on $[-\pi,\pi]$,
+\[
+  \ip{f}{g}=\int_{-\pi}^{\pi} f(x)\,\overline{g(x)}\dx,
+  \qquad
+  \norm{f}_2=\sqrt{\ip{f}{f}}=\Big(\int_{-\pi}^{\pi}\lvert f(x)\rvert^2\dx\Big)^{1/2},
+\]
+and the distance between $f$ and $g$ is $\norm{f-g}_2$.
+\end{definition}
+
+The bar means complex conjugate. We need it because for complex numbers $z\bar z=\lvert z\rvert^2\ge 0$, which keeps lengths real and positive. For real functions the bar does nothing.
+
+\step{3} Interpret the distance. Squaring it,
+\[
+  \norm{f-g}_2^2=\int_{-\pi}^{\pi}\lvert f(x)-g(x)\rvert^2\dx ,
+\]
+so it is (up to the factor $2\pi$) the \emph{mean-square} error between $f$ and $g$. A small $\norm{f-g}_2$ means $f$ and $g$ are close on average, not necessarily close at every single point. This difference will matter for the Gibbs phenomenon in Section~5.
+
+\step{4} Define the space we work in.
+
+\begin{definition}{the space $L^2$}
+\[
+  \Ltwo=\Big\{\,f:\ \int_{-\pi}^{\pi}\lvert f(x)\rvert^2\dx<\infty\Big\}.
+\]
+\end{definition}
+
+It contains all continuous functions, but also functions with jumps, such as a square wave. It is a vector space with an inner product, and it is \emph{complete}: every Cauchy sequence converges to an element of the space (compare the rootfinding notes, \S7.3). A complete inner product space is called a \emph{Hilbert space}. We use completeness but do not prove it.
+
+\step{5} Orthogonality and Pythagoras, exactly as in $\R^n$.
+
+\begin{definition}{orthogonality}
+$f$ and $g$ are \emph{orthogonal}, written $f\perp g$, if $\ip{f}{g}=0$.
+\end{definition}
+
+If $f\perp g$, expand the square of the length of $f+g$:
+\begin{align*}
+  \norm{f+g}_2^2
+  &=\ip{f+g}{f+g}\\
+  &=\ip{f}{f}+\ip{f}{g}+\ip{g}{f}+\ip{g}{g}\\
+  &=\norm{f}_2^2+0+0+\norm{g}_2^2 .
+\end{align*}
+This \emph{Pythagorean theorem} is the engine behind Sections 4 and 5.
+
+\begin{coursenote}
+The norm $\norm{\cdot}_2$ is the continuous version of the vector 2-norm $\norm{v}_2=(\sum_j\lvert v_j\rvert^2)^{1/2}$ in the rootfinding notes (\S7.2). The professor's topic~7, $\min_{p_n}\int_a^b(f-p_n)^2\dx$, is exactly ``minimise the $L^2$ distance'', which we solve in Section~4.
+\end{coursenote}
+
+% =====================================================================
+\section{The trigonometric basis}
+
+\step{1} Recall Euler's formula, which packs a cosine and a sine into one complex number:
+\[
+  \e^{ikx}=\cos kx+i\sin kx,
+  \qquad
+  \cos kx=\frac{\e^{ikx}+\e^{-ikx}}{2},
+  \qquad
+  \sin kx=\frac{\e^{ikx}-\e^{-ikx}}{2i}.
+\]
+We use the complex exponentials $\e^{ikx}$, $k\in\Z$, as our basis. The algebra is much shorter than with sines and cosines, and the real form follows at the end.
+
+\begin{theorem}{orthogonality of the exponentials}
+For integers $k,m$,
+\[
+  \ip{\e^{ikx}}{\e^{imx}}=\int_{-\pi}^{\pi}\e^{ikx}\,\overline{\e^{imx}}\dx=
+  \begin{cases}2\pi, & k=m,\\ 0, & k\ne m.\end{cases}
+\]
+\end{theorem}
+
+\textbf{Proof.}
+
+\step{1} The conjugate of $\e^{imx}$ is $\e^{-imx}$, so the integrand is
+\[
+  \e^{ikx}\,\e^{-imx}=\e^{i(k-m)x}.
+\]
+
+\step{2} Case $k=m$. The integrand is $\e^{0}=1$, so the integral is the length of the interval, $2\pi$.
+
+\step{3} Case $k\neq m$. Put $\ell=k-m$, a nonzero integer. An antiderivative of $\e^{i\ell x}$ is $\e^{i\ell x}/(i\ell)$, so
+\[
+  \int_{-\pi}^{\pi}\e^{i\ell x}\dx=\frac{\e^{i\ell\pi}-\e^{-i\ell\pi}}{i\ell}.
+\]
+
+\step{4} Evaluate the endpoints. By Euler, $\e^{\pm i\ell\pi}=\cos(\ell\pi)\pm i\sin(\ell\pi)=(-1)^\ell\pm 0$. Both endpoints give the same value $(-1)^\ell$, so the numerator is $0$ and the integral vanishes. \hfill$\square$
+
+Geometrically: $\e^{i\ell x}$ winds $\ell$ full times around the unit circle as $x$ runs over $[-\pi,\pi]$, so its average is the centre of the circle, $0$. That is the picture in Video~2.
+
+\step{5} The real basis. Expanding cosines and sines with Euler and applying the theorem gives, for integers $k,m\ge 0$,
+\[
+  \int_{-\pi}^{\pi}\cos kx\,\cos mx\dx=\int_{-\pi}^{\pi}\sin kx\,\sin mx\dx=0\ (k\ne m),
+  \qquad
+  \int_{-\pi}^{\pi}\cos kx\,\sin mx\dx=0,
+\]
+with lengths $\norm{1}_2^2=2\pi$ and $\norm{\cos kx}_2^2=\norm{\sin kx}_2^2=\pi$ for $k\ge 1$. So
+\[
+  1,\ \cos x,\ \sin x,\ \cos 2x,\ \sin 2x,\ \dots
+\]
+is an orthogonal family. It is not orthonormal: the lengths are not $1$. That only affects the normalising constants below.
+
+\begin{definition}{trigonometric polynomials}
+$\Tn$ is the subspace of $\Ltwo$ spanned by $\e^{ikx}$ for $\lvert k\rvert\le n$:
+\[
+  \Tn=\Big\{\,p(x)=\sum_{k=-n}^{n}a_k\,\e^{ikx}\ :\ a_k\in\C\Big\},
+  \qquad \dim\Tn=2n+1 .
+\]
+\end{definition}
+
+$\Tn$ plays the role that $\mathcal P_n$ (polynomials of degree $\le n$) plays in the interpolation notes.
+
+% =====================================================================
+\section{Fourier coefficients are projections}
+
+Suppose $f$ can be written in the basis, $f(x)=\sum_{m}c_m\e^{imx}$. How do we find the coordinates $c_m$?
+
+\step{1} Take the inner product of both sides with one basis function $\e^{ikx}$:
+\[
+  \ip{f}{\e^{ikx}}=\Big\langle \sum_m c_m\e^{imx},\,\e^{ikx}\Big\rangle .
+\]
+
+\step{2} The inner product is linear in its first slot, so the sum comes out:
+\[
+  \ip{f}{\e^{ikx}}=\sum_m c_m\,\ip{\e^{imx}}{\e^{ikx}} .
+\]
+
+\step{3} By orthogonality every term with $m\neq k$ is zero, and the term $m=k$ equals $c_k\cdot 2\pi$:
+\[
+  \ip{f}{\e^{ikx}}=2\pi\,c_k .
+\]
+
+\step{4} Solve for $c_k$. This gives the definition we use from now on, for any $f\in\Ltwo$.
+
+\begin{definition}{Fourier coefficients and partial sums}
+\[
+  \hat f_k=\frac{\ip{f}{\e^{ikx}}}{\ip{\e^{ikx}}{\e^{ikx}}}
+  =\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,\e^{-ikx}\dx,
+  \qquad
+  S_nf(x)=\sum_{k=-n}^{n}\hat f_k\,\e^{ikx}\in\Tn .
+\]
+\end{definition}
+
+The middle expression is the formula for projecting a vector onto an axis: ``component along $\mathbf v$'' $=\mathbf u\cdot\mathbf v/\mathbf v\cdot\mathbf v$.
+
+\textbf{Why this matters numerically.} With a non-orthogonal basis we would have to solve a linear system for the coefficients. Its matrix (the \emph{Gram matrix}) has entries $G_{km}=\ip{\phi_m}{\phi_k}$. For the monomials $1,x,x^2,\dots$ this is a Hilbert-type matrix, which is severely ill-conditioned (the continuous analogue of the Vandermonde system). For the Fourier basis $G=2\pi I$ is diagonal: there is nothing to solve, each coefficient is one integral, and errors in one coefficient do not contaminate the others.
+
+\step{5} The real form. Grouping $\pm k$ with Euler's formula gives
+\[
+  S_nf(x)=\frac{a_0}{2}+\sum_{k=1}^{n}\big(a_k\cos kx+b_k\sin kx\big),
+  \qquad
+  a_k=\frac1\pi\int_{-\pi}^{\pi}f\cos kx\dx,\quad b_k=\frac1\pi\int_{-\pi}^{\pi}f\sin kx\dx,
+\]
+with $\hat f_k=\tfrac12(a_k-ib_k)$ and $\hat f_{-k}=\tfrac12(a_k+ib_k)$ for $k\ge1$.
+
+\begin{example}{the sawtooth $f(x)=x$ on $(-\pi,\pi)$}
+\textbf{Step 1.} For $k=0$: $\hat f_0=\frac{1}{2\pi}\int_{-\pi}^{\pi}x\dx=0$, since $x$ is odd.
+
+\textbf{Step 2.} For $k\ne0$, integrate by parts with $u=x$, $\mathrm dv=\e^{-ikx}\dx$, so $\mathrm du=\dx$, $v=\e^{-ikx}/(-ik)$:
+\[
+  \int_{-\pi}^{\pi}x\,\e^{-ikx}\dx
+  =\Big[\frac{x\,\e^{-ikx}}{-ik}\Big]_{-\pi}^{\pi}+\frac{1}{ik}\int_{-\pi}^{\pi}\e^{-ikx}\dx .
+\]
+
+\textbf{Step 3.} The last integral is $0$ by orthogonality (it is $\ip{1}{\e^{ikx}}$). In the bracket, $\e^{\mp ik\pi}=(-1)^k$, so
+\[
+  \Big[\frac{x\,\e^{-ikx}}{-ik}\Big]_{-\pi}^{\pi}=\frac{\pi(-1)^k-(-\pi)(-1)^k}{-ik}=\frac{2\pi(-1)^k}{-ik}=\frac{2\pi i(-1)^k}{k}.
+\]
+
+\textbf{Step 4.} Divide by $2\pi$:\quad $\displaystyle \hat f_k=\frac{i(-1)^k}{k}$.
+
+\textbf{Step 5.} Pair $k$ with $-k$: $\hat f_{-k}=-\hat f_k$, so
+$\hat f_k\e^{ikx}+\hat f_{-k}\e^{-ikx}=\hat f_k\,(2i\sin kx)=\frac{2(-1)^{k+1}}{k}\sin kx$, giving
+\[
+  x=2\Big(\sin x-\frac{\sin 2x}{2}+\frac{\sin 3x}{3}-\cdots\Big),\qquad -\pi<x<\pi .
+\]
+Note that $\lvert\hat f_k\rvert=1/\lvert k\rvert$: slow decay. We will see in Section 6 that this is because the periodic extension of $x$ jumps at $\pm\pi$.
+\end{example}
+
+% =====================================================================
+\section{Best approximation: the projection theorem}
+
+\begin{theorem}{best $L^2$ approximation}
+For $f\in\Ltwo$, the partial sum $S_nf$ is the unique element of $\Tn$ closest to $f$:
+\[
+  \norm{f-S_nf}_2\le\norm{f-p}_2\quad\text{for every }p\in\Tn,
+\]
+with equality only for $p=S_nf$.
+\end{theorem}
+
+\textbf{Proof.} The idea is the one from $\R^3$: the closest point on a plane is the foot of the perpendicular.
+
+\step{1} Show the error $f-S_nf$ is orthogonal to every basis function of $\Tn$. For $\lvert k\rvert\le n$,
+\[
+  \ip{f-S_nf}{\e^{ikx}}=\ip{f}{\e^{ikx}}-\sum_{m=-n}^{n}\hat f_m\ip{\e^{imx}}{\e^{ikx}}=2\pi\hat f_k-2\pi\hat f_k=0 .
+\]
+By linearity the error is then orthogonal to \emph{every} $q\in\Tn$.
+
+\step{2} Take any $p\in\Tn$ and split $f-p$ into the error plus a piece inside $\Tn$:
+\[
+  f-p=\underbrace{(f-S_nf)}_{\perp\,\Tn}+\underbrace{(S_nf-p)}_{\in\,\Tn}.
+\]
+
+\step{3} The two pieces are orthogonal, so Pythagoras (Section 1) gives
+\[
+  \norm{f-p}_2^2=\norm{f-S_nf}_2^2+\norm{S_nf-p}_2^2 .
+\]
+
+\step{4} The last term is $\ge0$, and it is $0$ only when $p=S_nf$. \hfill$\square$
+
+\step{5} Compute the error exactly. Apply Pythagoras to $f=S_nf+(f-S_nf)$, and compute $\norm{S_nf}_2^2$ with orthogonality (only diagonal terms survive):
+\[
+  \norm{S_nf}_2^2=\sum_{k,m}\hat f_k\overline{\hat f_m}\,\ip{\e^{ikx}}{\e^{imx}}=2\pi\sum_{\lvert k\rvert\le n}\lvert\hat f_k\rvert^2 .
+\]
+Therefore
+\[
+  \norm{f-S_nf}_2^2=\norm{f}_2^2-2\pi\sum_{\lvert k\rvert\le n}\lvert\hat f_k\rvert^2 .
+\]
+
+\begin{theorem}{Bessel's inequality and Parseval's identity}
+Since the left side above is $\ge0$, for every $n$
+\[
+  2\pi\sum_{\lvert k\rvert\le n}\lvert\hat f_k\rvert^2\le\norm{f}_2^2
+  \qquad\text{(Bessel: a projection is never longer than the vector).}
+\]
+Moreover the family $\{\e^{ikx}\}$ is \emph{complete} in $\Ltwo$ (proof in Stein--Shakarchi, Ch.~3), which gives equality in the limit:
+\[
+  \norm{f}_2^2=2\pi\sum_{k\in\Z}\lvert\hat f_k\rvert^2
+  \qquad\text{(Parseval: Pythagoras with infinitely many axes),}
+\]
+and hence the \textbf{error formula}
+\[
+  \boxed{\ \norm{f-S_nf}_2^2=2\pi\sum_{\lvert k\rvert>n}\lvert\hat f_k\rvert^2\ }
+\]
+\end{theorem}
+
+The boxed formula is the most useful result in Part~1: \emph{the approximation error is exactly the size of the coefficients we threw away.} So understanding the error means understanding how fast $\hat f_k$ decays (Section~6). In application A1 (compression) this is literally the error we will measure.
+
+\begin{example}{Parseval gives $\sum 1/k^2=\pi^2/6$}
+For $f(x)=x$: the left side is $\norm{x}_2^2=\int_{-\pi}^{\pi}x^2\dx=\frac{2\pi^3}{3}$. The right side, using $\lvert\hat f_k\rvert^2=1/k^2$ and $\hat f_0=0$, is
+\[
+  2\pi\sum_{k\ne0}\frac{1}{k^2}=4\pi\sum_{k=1}^{\infty}\frac1{k^2}.
+\]
+Setting them equal: $\displaystyle\sum_{k=1}^\infty\frac1{k^2}=\frac{2\pi^3/3}{4\pi}=\frac{\pi^2}{6}$.
+\end{example}
+
+\begin{coursenote}
+This is the professor's topic 7 solved in the trigonometric basis. With orthogonal polynomials (Legendre) the same proof works word for word; Süli--Mayers Chapter 9 does exactly that.
+\end{coursenote}
+
+% =====================================================================
+\section{Convergence and the Gibbs phenomenon}
+
+Different meanings of ``$S_nf\to f$'' hold under different assumptions.
+
+\begin{enumerate}[label=\textbf{(\alph*)}]
+\item \textbf{Mean-square convergence.} For every $f\in\Ltwo$, $\norm{f-S_nf}_2\to0$. \emph{Reason:} by the error formula it is the tail of the convergent series $\sum\lvert\hat f_k\rvert^2$, and tails of convergent series tend to $0$.
+
+\item \textbf{Pointwise convergence (Dirichlet).} If $f$ is piecewise $C^1$, then at every $x$
+\[
+  S_nf(x)\longrightarrow\frac{f(x^+)+f(x^-)}{2},
+\]
+the average of the left and right limits. At points of continuity this is $f(x)$; at a jump it is the midpoint.
+
+\item \textbf{Uniform convergence.} If $f$ is continuous and $2\pi$-periodic and $\sum_k\lvert\hat f_k\rvert<\infty$, then
+\[
+  \max_x\lvert f(x)-S_nf(x)\rvert\le\sum_{\lvert k\rvert>n}\lvert\hat f_k\rvert\longrightarrow0 .
+\]
+\emph{Reason, step by step:} $f(x)-S_nf(x)=\sum_{\lvert k\rvert>n}\hat f_k\e^{ikx}$; take absolute values and use $\lvert\e^{ikx}\rvert=1$ and the triangle inequality.
+\end{enumerate}
+
+\textbf{Gibbs phenomenon.} If $f$ has a jump of size $J$, the partial sums overshoot next to the jump by about $0.09\,J$ (roughly $9\%$ of the jump), and this overshoot does \emph{not} shrink as $n\to\infty$; it only moves closer to the jump. There is no contradiction with (a): the overshoot region gets narrower, so its contribution to the integral $\norm{f-S_nf}_2^2$ tends to $0$ even though the maximum error does not. This is the difference between ``close on average'' and ``close at every point'' from Section~1.
+
+For the sawtooth $f(x)=x$, the periodic extension jumps from $\pi$ to $-\pi$, a jump of $J=2\pi$, so expect overshoots of about $0.09\cdot2\pi\approx0.56$ near $x=\pm\pi$. Plotting $S_nf$ for $n=5,20,80$ is a quick first coding exercise.
+
+\begin{coursenote}
+Gibbs is to Fourier series what Runge's phenomenon is to equispaced polynomial interpolation: more terms do not remove a localised error. The causes differ, though. Runge comes from a bad choice of nodes for a smooth function; Gibbs comes from a non-smooth function.
+\end{coursenote}
+
+% =====================================================================
+\section{Smoothness controls the decay of the coefficients}
+
+By the error formula, the speed of convergence is the speed at which $\hat f_k\to0$. The key fact is that differentiating $f$ multiplies its coefficients by $ik$.
+
+\begin{theorem}{derivative rule}
+If $f$ is $2\pi$-periodic and continuously differentiable (in particular $f(-\pi)=f(\pi)$), then
+\[
+  \widehat{(f')}_k=ik\,\hat f_k\qquad\text{for all }k\in\Z .
+\]
+\end{theorem}
+
+\textbf{Proof.}
+
+\step{1} Write the coefficient of $f'$:\quad $\displaystyle\widehat{(f')}_k=\frac1{2\pi}\int_{-\pi}^{\pi}f'(x)\,\e^{-ikx}\dx$.
+
+\step{2} Integrate by parts with $u=\e^{-ikx}$, $\mathrm dv=f'(x)\dx$, so $\mathrm du=-ik\,\e^{-ikx}\dx$ and $v=f$:
+\[
+  \int_{-\pi}^{\pi}f'\e^{-ikx}\dx=\Big[f(x)\e^{-ikx}\Big]_{-\pi}^{\pi}+ik\int_{-\pi}^{\pi}f(x)\e^{-ikx}\dx .
+\]
+
+\step{3} The boundary term vanishes: $f(\pi)=f(-\pi)$ by periodicity, and $\e^{-ik\pi}=\e^{ik\pi}=(-1)^k$, so it equals $(-1)^k\big(f(\pi)-f(-\pi)\big)=0$.
+
+\step{4} Divide by $2\pi$: the remaining term is $ik\,\hat f_k$. \hfill$\square$
+
+\textbf{Periodicity is essential in Step 3.} For $f(x)=x$ the boundary term is $2\pi(-1)^k\neq0$; that is precisely the term that gave $\hat f_k=i(-1)^k/k$ in the sawtooth example.
+
+\begin{theorem}{decay of coefficients}
+If $f$ is $2\pi$-periodic and $m$ times continuously differentiable (all of $f,f',\dots,f^{(m-1)}$ periodic and $f^{(m)}$ continuous), then for $k\neq0$
+\[
+  \lvert\hat f_k\rvert\le\frac{C_m}{\lvert k\rvert^{m}},\qquad C_m=\frac1{2\pi}\int_{-\pi}^{\pi}\lvert f^{(m)}(x)\rvert\dx .
+\]
+\end{theorem}
+
+\textbf{Proof.}
+
+\step{1} Apply the derivative rule $m$ times: $\widehat{(f^{(m)})}_k=(ik)^m\hat f_k$, so for $k\ne0$
+\[
+  \hat f_k=\frac{\widehat{(f^{(m)})}_k}{(ik)^m}.
+\]
+
+\step{2} Bound the numerator using $\lvert\e^{-ikx}\rvert=1$:
+\[
+  \big\lvert\widehat{(f^{(m)})}_k\big\rvert\le\frac1{2\pi}\int_{-\pi}^{\pi}\lvert f^{(m)}(x)\rvert\dx=C_m .
+\]
+
+\step{3} Take absolute values in Step 1, with $\lvert(ik)^m\rvert=\lvert k\rvert^m$. \hfill$\square$
+
+\step{4} Turn coefficient decay into an approximation error. Insert the bound into the error formula and compare the sum with an integral:
+\[
+  \norm{f-S_nf}_2^2=2\pi\sum_{\lvert k\rvert>n}\lvert\hat f_k\rvert^2
+  \le 2\pi C_m^2\cdot2\sum_{k=n+1}^{\infty}\frac1{k^{2m}}
+  \le 4\pi C_m^2\int_{n}^{\infty}\frac{\mathrm dt}{t^{2m}}
+  =\frac{4\pi C_m^2}{(2m-1)\,n^{2m-1}} .
+\]
+Taking square roots, $\norm{f-S_nf}_2=\mathcal O\big(n^{-(m-1/2)}\big)$.
+
+\step{5} The analytic case. If $f$ is periodic and \emph{analytic} (for example $\e^{\sin x}$ or $1/(2-\cos x)$), the bound holds for every $m$, and in fact one can prove geometric decay $\lvert\hat f_k\rvert\le C\rho^{-\lvert k\rvert}$ for some $\rho>1$ (Trefethen, \emph{Spectral Methods in MATLAB}, Ch.~4; Trefethen--Weideman 2014). The error then decreases faster than any power of $n$.
+
+\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Periodic extension of $f$ & Coefficients $\lvert\hat f_k\rvert$ & Error $\norm{f-S_nf}_2$\\
+\midrule
+has a jump (e.g.\ $x$ on $(-\pi,\pi)$) & $\sim 1/\lvert k\rvert$ & $\mathcal O(n^{-1/2})$\\
+continuous with a kink (e.g.\ $\lvert x\rvert$) & $\sim 1/k^2$ & $\mathcal O(n^{-3/2})$\\
+$m$ times continuously differentiable & $\mathcal O(\lvert k\rvert^{-m})$ & $\mathcal O(n^{-(m-1/2)})$\\
+analytic (e.g.\ $\e^{\sin x}$) & $\mathcal O(\rho^{-\lvert k\rvert})$, $\rho>1$ & $\mathcal O(\rho^{-n})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{coursenote}
+In the language of the Errors notes (\S7), a method with error $E(h)\sim Ch^p$ has a fixed order $p$. Here, with $h\sim2\pi/n$, the order is not fixed: it grows with the smoothness of $f$, and for analytic $f$ the error beats every $h^p$. This is \emph{spectral accuracy}, the central claim our project tests. In Part 3 we compare it with second-order finite differences, whose error is $\mathcal O(h^2)$ however smooth $f$ is.
+\end{coursenote}
+
+% =====================================================================
+\section{Self-check and bridge to Parts 2 and 3}
+
+Each of us should be able to answer these at a whiteboard without notes.
+
+\begin{enumerate}[label=\arabic*.]
+\item Why does the inner product contain a complex conjugate?
+\item Prove $\ip{\e^{ikx}}{\e^{imx}}=0$ for $k\ne m$.
+\item Derive $\hat f_k$ from $f=\sum c_m\e^{imx}$. Why is no linear system needed?
+\item Prove that $S_nf$ is the best approximation in $\Tn$. Where is Pythagoras used?
+\item State the error formula. What does it say about compression (application A1)?
+\item Why does Gibbs not contradict $\norm{f-S_nf}_2\to0$?
+\item Prove $\widehat{(f')}_k=ik\hat f_k$. Which step needs periodicity?
+\item Compute the coefficient decay and the $L^2$ error rate for $\lvert x\rvert$ on $(-\pi,\pi)$.
+\end{enumerate}
+
+\textbf{Bridge to Part 2 (DFT).} On a computer we cannot do the integral for $\hat f_k$ exactly. Sampling $f$ at $N$ equispaced points $x_j=-\pi+2\pi j/N$ and applying the trapezoidal rule (for a periodic integrand the two end terms merge into one) gives
+\[
+  \tilde f_k=\frac1N\sum_{j=0}^{N-1}f(x_j)\,\e^{-ikx_j}\ \approx\ \hat f_k ,
+\]
+which is the discrete Fourier transform. On the grid, $\e^{ikx_j}$ and $\e^{i(k+N)x_j}$ are identical, so $\tilde f_k$ picks up the coefficients $\hat f_{k\pm N},\hat f_{k\pm2N},\dots$ as well (\emph{aliasing}). By Section 6 those are tiny for smooth $f$, which is why the DFT is so accurate. Part~2 makes this precise and then computes $\tilde f$ fast with the FFT.
+
+\textbf{Bridge to Part 3 (ODEs).} The derivative rule turns $-u''+u=g$ into $(k^2+1)\hat u_k=\hat g_k$ for each $k$ separately: one division per mode instead of a linear system.
+
+% =====================================================================
+\section*{Sources}
+
+\begin{itemize}
+\item E.~Süli and D.~F.~Mayers, \emph{An Introduction to Numerical Analysis}, Cambridge University Press, 2003. Ch.~9, ``Approximation in the 2-norm'' (best approximation, orthogonal systems). Cited by the professor.
+\item E.~M.~Stein and R.~Shakarchi, \emph{Fourier Analysis: An Introduction}, Princeton University Press, 2003. Ch.~2--3 (convergence, completeness, Parseval). The standard rigorous undergraduate reference.
+\item L.~N.~Trefethen, \emph{Spectral Methods in MATLAB}, SIAM, 2000. Ch.~1--4 (spectral accuracy, smoothness and decay). \href{https://people.maths.ox.ac.uk/trefethen/spectral.html}{Book page with sample chapters and code}.
+\item L.~N.~Trefethen and J.~A.~C.~Weideman, \href{https://people.maths.ox.ac.uk/trefethen/sirev56-3_385.pdf}{The exponentially convergent trapezoidal rule}, \emph{SIAM Review} 56(3):385--458, 2014. Background for the DFT in Part 2.
+\item S.~Brunton, \href{https://www.classcentral.com/course/youtube-fourier-analysis-80314}{Fourier Analysis lecture series} (University of Washington), YouTube.
+\item G.~Sanderson (3Blue1Brown), \href{https://www.3blue1brown.com/lessons/fourier-series}{Fourier series} and \href{https://www.3blue1brown.com/lessons/fourier-transforms}{Fourier transform} lessons.
+\item M.~Vaquero, course notes \emph{Introduction and Errors}, \emph{Polynomial Interpolation}, \emph{Rootfinding}, IE University, 2026--27.
+\end{itemize}
+
+\end{document}

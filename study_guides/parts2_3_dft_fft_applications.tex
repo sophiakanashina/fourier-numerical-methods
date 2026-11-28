@@ -1,0 +1,525 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- packages ----------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+
+% ---------- colours ----------
+\definecolor{accent}{HTML}{1F4E9A}
+\definecolor{defbg}{HTML}{EEF3FB}
+\definecolor{thmbg}{HTML}{FBEFF3}
+\definecolor{thmframe}{HTML}{B03A5B}
+\definecolor{exbg}{HTML}{EEF7EE}
+\definecolor{exframe}{HTML}{3A7D44}
+\definecolor{notebg}{HTML}{FFF6E5}
+\definecolor{noteframe}{HTML}{C98A1B}
+\definecolor{nowcol}{HTML}{2E7D32}
+\definecolor{latercol}{HTML}{6B6B6B}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+% ---------- headings ----------
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 1ex}{1.2ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\color{accent}Numerical Methods \textperiodcentered{} Final project}
+\rhead{\small Parts 2 and 3: study materials}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% ---------- reading-priority badges ----------
+\newtcbox{\badgebox}[1][]{on line,arc=2pt,boxrule=0pt,left=3pt,right=3pt,top=1pt,bottom=1pt,
+  colback=#1,coltext=white,fontupper=\scriptsize\bfseries\sffamily}
+\newcommand{\NOW}{\badgebox[nowcol]{READ NOW}}
+\newcommand{\LATER}{\badgebox[latercol]{LATER}}
+\newcommand{\owner}[1]{\badgebox[accent]{OWNER: #1}}
+
+% ---------- boxes ----------
+\newtcolorbox{bigpicture}{enhanced,breakable,colback=exbg,colframe=nowcol,
+  boxrule=0.8pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\sffamily,title={READ NOW \textperiodcentered{} the big picture}}
+\newtcolorbox{definition}[1]{enhanced,breakable,colback=defbg,colframe=accent,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries,title={Definition: #1}}
+\newtcolorbox{theorem}[1]{enhanced,breakable,colback=thmbg,colframe=thmframe,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries,title={Theorem: #1}}
+\newtcolorbox{coursenote}{enhanced,breakable,colback=notebg,colframe=noteframe,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries,title={Link to the course notes}}
+\newtcolorbox{resources}{enhanced,breakable,colback=white,colframe=latercol,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\sffamily,title={Resources for this part}}
+\newtcolorbox{experiments}{enhanced,breakable,colback=defbg,colframe=latercol,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\sffamily,title={Experiments to run}}
+
+\newcommand{\step}[1]{\par\smallskip\textbf{\color{accent}Step #1.}\ }
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},frame=single,
+  rulecolor=\color{latercol},columns=fullflexible,keepspaces=true,
+  keywordstyle=\color{accent}\bfseries,commentstyle=\color{latercol}\itshape,
+  language=Python,aboveskip=6pt,belowskip=6pt}
+
+% ---------- macros ----------
+\newcommand{\ip}[2]{\left\langle #1,\, #2 \right\rangle}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\dx}{\,\mathrm{d}x}
+\newcommand{\e}{\mathrm{e}}
+
+\begin{document}
+
+% ---------- title ----------
+\begin{center}
+  {\color{accent}\rule{\linewidth}{1pt}}\\[6pt]
+  {\LARGE\bfseries Parts 2 and 3: Study Materials}\\[4pt]
+  {\large DFT, FFT and applications \textperiodcentered{} everything in one place}\\[6pt]
+  {\small Sophia Kanashina, Sandu, Claudia \textperiodcentered{} Numerical Methods, IE University \textperiodcentered{} November 2026}\\[2pt]
+  {\color{accent}\rule{\linewidth}{1pt}}
+\end{center}
+
+\section*{How to read this}
+
+This is the companion to the Part~1 guide. Its job is to collect the material for Parts 2 and 3 so nobody has to hunt for it later. \textbf{Right now only the green boxes matter.}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\NOW & Green ``big picture'' boxes. All three of us read these now, together with the Part~1 guide: about one hour. They give the overall map so we can plan the workflow. \\
+\LATER & Everything else. Read it when you start that part. Each section is tagged with its owner from the project plan. \\
+\owner{A} & DFT as an approximation (Section 2). \\
+\owner{B} & FFT as an algorithm (Section 3). \\
+\owner{C} & Applications (Section 4). \\
+\end{tabularx}
+
+Owners lead their section, but the professor can question any of us on anything, so everyone should read every section before the rehearsal week.
+
+\textbf{Grid convention used throughout:} $N$ equispaced points on $[0,2\pi)$,
+\[
+  x_j=\frac{2\pi j}{N},\quad j=0,1,\dots,N-1,\qquad h=\frac{2\pi}{N}.
+\]
+(Part~1 used $[-\pi,\pi]$. For $2\pi$-periodic functions any interval of length $2\pi$ gives the same coefficients.)
+
+% =====================================================================
+\section{The map of the whole project}
+
+\begin{bigpicture}
+The project is one chain of ideas:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Part 1:} an orthogonal basis makes coefficients easy (each is one inner product), the truncated series is the best approximation, and the error is the size of the dropped coefficients. Smooth $f$ means fast-decaying coefficients.
+\item \textbf{Part 2, DFT:} we cannot integrate exactly, so we \emph{sample} $f$ at $N$ points. The sampled exponentials are still exactly orthogonal on the grid, so the same projection formula works with a sum instead of an integral. The price is \emph{aliasing}: high frequencies fold onto low ones. For smooth $f$ the folded coefficients are tiny, so the DFT is extremely accurate.
+\item \textbf{Part 2, FFT:} the DFT costs $\mathcal O(N^2)$ operations if done naively. Splitting even and odd samples recursively brings it to $\mathcal O(N\log N)$. Same numbers, much faster.
+\item \textbf{Part 3:} use it. Compression and denoising use ``keep only some coordinates''. ODEs use ``differentiation is multiplication by $ik$''. Polynomial multiplication uses ``convolution becomes multiplication''.
+\end{enumerate}
+\textbf{The headline result we are aiming for:} one log-log plot where the finite-difference error falls like $h^2$ and the Fourier error drops exponentially until it hits machine precision.
+\end{bigpicture}
+
+% =====================================================================
+\section{The DFT as an approximation\quad\owner{A}}
+
+\begin{bigpicture}
+\begin{itemize}
+\item The DFT is the trapezoidal rule applied to the coefficient integral $\hat f_k=\frac1{2\pi}\int f\e^{-ikx}\dx$:
+\[
+  \tilde f_k=\frac1N\sum_{j=0}^{N-1}f(x_j)\,\e^{-ikx_j}.
+\]
+\item On the grid, the vectors $\big(\e^{ikx_j}\big)_j$ are exactly orthogonal, so the DFT is a change of basis by a matrix that is a rotation up to the factor $\sqrt N$. Rotations do not amplify errors: the DFT is perfectly conditioned.
+\item On the grid, $\e^{ikx_j}=\e^{i(k+N)x_j}$: frequencies $N$ apart are indistinguishable. So $\tilde f_k=\sum_{p}\hat f_{k+pN}$ (\emph{aliasing}). The error is the sum of the far-away coefficients, which is tiny for smooth $f$.
+\item The DFT coefficients define a trigonometric polynomial that passes through the samples: trigonometric interpolation. Unlike equispaced polynomial interpolation, it has no Runge phenomenon for periodic $f$.
+\end{itemize}
+\end{bigpicture}
+
+\subsection{The DFT is the trapezoidal rule\quad\LATER}
+
+\step{1} The composite trapezoidal rule on $[0,2\pi]$ with step $h=2\pi/N$ for an integrand $g$ is
+\[
+  \int_0^{2\pi}g\dx\approx h\Big(\tfrac12g(x_0)+g(x_1)+\dots+g(x_{N-1})+\tfrac12g(x_N)\Big).
+\]
+
+\step{2} If $g$ is $2\pi$-periodic then $g(x_N)=g(2\pi)=g(0)=g(x_0)$, so the two half-weights merge into one full weight:
+\[
+  \int_0^{2\pi}g\dx\approx h\sum_{j=0}^{N-1}g(x_j).
+\]
+
+\step{3} Apply this to $g(x)=\frac1{2\pi}f(x)\e^{-ikx}$ and use $h/(2\pi)=1/N$:
+
+\begin{definition}{discrete Fourier coefficients}
+\[
+  \tilde f_k=\frac1N\sum_{j=0}^{N-1}f_j\,\e^{-ikx_j},\qquad f_j=f(x_j).
+\]
+\end{definition}
+
+For periodic integrands the trapezoidal rule is far more accurate than its general $\mathcal O(h^2)$ (Trefethen--Weideman 2014). Section~2.3 explains why.
+
+\subsection{Discrete orthogonality and conditioning\quad\LATER}
+
+\begin{theorem}{discrete orthogonality}
+For integers $\ell$,
+\[
+  \sum_{j=0}^{N-1}\e^{i\ell x_j}=\begin{cases}N,&\ell\equiv0\pmod N,\\0,&\text{otherwise.}\end{cases}
+\]
+\end{theorem}
+
+\textbf{Proof.}
+
+\step{1} Put $\omega=\e^{2\pi i\ell/N}$. Since $x_j=2\pi j/N$, the sum is the geometric sum $\sum_{j=0}^{N-1}\omega^j$.
+
+\step{2} If $\ell$ is a multiple of $N$, then $\omega=\e^{2\pi i(\ell/N)}=1$, so every term is $1$ and the sum is $N$.
+
+\step{3} Otherwise $\omega\neq1$, and the geometric sum formula gives
+\[
+  \sum_{j=0}^{N-1}\omega^j=\frac{1-\omega^N}{1-\omega}.
+\]
+
+\step{4} $\omega^N=\e^{2\pi i\ell}=1$, so the numerator is $0$. \hfill$\square$
+
+Geometrically: the points $\omega^j$ are spread evenly around the unit circle, so they add to the centre, $0$. This is the discrete version of the Part~1 orthogonality proof.
+
+\textbf{Consequence: the DFT matrix is a scaled rotation.} Let $F$ be the $N\times N$ matrix with entries $F_{kj}=\e^{-ikx_j}=\e^{-2\pi ikj/N}$, so $\tilde{\mathbf f}=\frac1NF\mathbf f$.
+
+\step{1} Entry $(k,m)$ of $F^*F$ is $\sum_j\overline{F_{jk}}F_{jm}$. Since $F$ is symmetric this is $\sum_j\e^{2\pi i j(k-m)/N}$.
+
+\step{2} By discrete orthogonality this is $N$ if $k=m$ and $0$ otherwise. So $F^*F=NI$.
+
+\step{3} Hence $U=F/\sqrt N$ satisfies $U^*U=I$: it is unitary, a rotation of $\C^N$. Unitary matrices preserve lengths, $\norm{U\mathbf v}_2=\norm{\mathbf v}_2$, so
+\[
+  \kappa_2(F)=\norm{F}_2\norm{F^{-1}}_2=\sqrt N\cdot\frac1{\sqrt N}=1 .
+\]
+The inverse is free as well: $F^{-1}=\frac1NF^*$, so going back from coefficients to samples is $f_j=\sum_k\tilde f_k\e^{ikx_j}$.
+
+\begin{coursenote}
+Compare the Vandermonde system for monomial interpolation from the interpolation notes: its columns $1,x,x^2,\dots$ are nearly parallel and its condition number grows exponentially with $N$. Choosing an orthogonal basis is what makes the problem perfectly conditioned. This is the ``conditioning'' question from the Errors notes (\S6), answered geometrically.
+\end{coursenote}
+
+\subsection{Aliasing: the exact error of the DFT\quad\LATER}
+
+\begin{theorem}{aliasing formula}
+If $\sum_m\lvert\hat f_m\rvert<\infty$ (true for any periodic $C^1$ function), then
+\[
+  \tilde f_k=\sum_{p\in\Z}\hat f_{k+pN},
+  \qquad\text{so}\qquad
+  \lvert\tilde f_k-\hat f_k\rvert\le\sum_{p\neq0}\lvert\hat f_{k+pN}\rvert .
+\]
+\end{theorem}
+
+\textbf{Proof.}
+
+\step{1} Write each sample using the Fourier series (it converges at every point under the assumption): $f_j=\sum_m\hat f_m\e^{imx_j}$.
+
+\step{2} Substitute into the DFT and swap the two sums (allowed since the series converges absolutely):
+\[
+  \tilde f_k=\frac1N\sum_j\sum_m\hat f_m\e^{imx_j}\e^{-ikx_j}=\sum_m\hat f_m\cdot\frac1N\sum_j\e^{i(m-k)x_j}.
+\]
+
+\step{3} By discrete orthogonality the inner sum is $1$ when $m-k$ is a multiple of $N$ and $0$ otherwise. So only $m=k+pN$ survive. \hfill$\square$
+
+\textbf{Reading it.} The DFT coefficient is the true coefficient plus all the coefficients a multiple of $N$ away. By Part~1, \S6, these decay like $\lvert k\rvert^{-m}$ for $C^m$ functions and geometrically for analytic ones. So for analytic $f$, the DFT error decays geometrically in $N$. That is the ``exponentially convergent trapezoidal rule''.
+
+\subsection{Trigonometric interpolation\quad\LATER}
+
+Take $N=2n+1$ odd (for even $N$ the mode $k=N/2$ needs special treatment; see Trefethen, Ch.~3).
+
+\begin{definition}{trigonometric interpolant}
+\[
+  p_N(x)=\sum_{k=-n}^{n}\tilde f_k\,\e^{ikx}.
+\]
+\end{definition}
+
+\step{1} Interpolation: at a grid point, $p_N(x_j)=\sum_k\tilde f_k\e^{ikx_j}$, which is the inverse DFT, so $p_N(x_j)=f_j$.
+
+\step{2} Uniqueness: a trigonometric polynomial of degree $n$ has $2n+1=N$ coefficients and we impose $N$ conditions; the system matrix is $F^*$, which is invertible. Same pattern as Lagrange interpolation in the notes: existence, then uniqueness.
+
+\step{3} Error. Split $f-p_N$ into a truncation part and an aliasing part:
+\[
+  f-p_N=\sum_{\lvert k\rvert>n}\hat f_k\e^{ikx}\;-\;\sum_{\lvert k\rvert\le n}(\tilde f_k-\hat f_k)\e^{ikx}.
+\]
+
+\step{4} Bound both with the triangle inequality and $\lvert\e^{ikx}\rvert=1$. In the second sum each $\hat f_m$ with $\lvert m\rvert>n$ appears at most once (the classes $k+pN$ with $\lvert k\rvert\le n$ are disjoint), so
+\[
+  \max_x\lvert f(x)-p_N(x)\rvert\le2\sum_{\lvert m\rvert>n}\lvert\hat f_m\rvert .
+\]
+Interpolation is at most twice as bad as the best truncation: same convergence rate.
+
+\begin{experiments}
+\begin{enumerate}[label=\arabic*.]
+\item Coefficient error $\max_k\lvert\tilde f_k-\hat f_k\rvert$ against $N$ for three test functions: $\e^{\sin x}$ (analytic), $\lvert\sin x\rvert^3$ (finite smoothness), a square wave (jump). Use semilog axes for the first and log-log for the others.
+\item Interpolation error $\max\lvert f-p_N\rvert$ against $N$, same functions.
+\item Runge comparison: $f(x)=1/(1+25x^2)$ on $[-1,1]$. Equispaced polynomial interpolation diverges (interpolation notes, Concept 1.3). Map to the circle with $x=\cos\theta$ and interpolate in $\theta$: the error converges. (This is Chebyshev interpolation, which shows why the method extends beyond periodic problems.)
+\item Compare with the left-rectangle rule's $\mathcal O(h)$ from the Errors notes, \S7.2.
+\end{enumerate}
+\end{experiments}
+
+\begin{resources}
+\begin{itemize}
+\item L.~N.~Trefethen, \emph{Spectral Methods in MATLAB}, Ch.~2--4 (band-limited interpolation, periodic grids, smoothness and accuracy). \href{https://people.maths.ox.ac.uk/trefethen/spectral.html}{Book page and code}.
+\item L.~N.~Trefethen and J.~A.~C.~Weideman, \href{https://people.maths.ox.ac.uk/trefethen/sirev56-3_385.pdf}{The exponentially convergent trapezoidal rule}, \emph{SIAM Review} 56(3), 2014. Sections 1--3 only.
+\item Video: Reducible, \href{https://www.classcentral.com/course/youtube-the-discrete-fourier-transform-most-important-algorithm-ever-129140}{The Discrete Fourier Transform: Most Important Algorithm Ever?} (29 min). Builds the DFT as a change of basis.
+\item Video: Grant Sanderson's MIT 18.S191 lecture, \href{https://www.classcentral.com/course/youtube-what-is-a-discrete-fourier-transform-week-14-mit-18-s191-fall-2020-grant-sanderson-112331}{What is a Discrete Fourier Transform?}
+\item Video: Steve Brunton, \href{https://www.classcentral.com/course/youtube-me565-lecture-16-discrete-fourier-transforms-dft-177942}{ME565 Lecture 16: Discrete Fourier Transforms}.
+\end{itemize}
+\end{resources}
+
+% =====================================================================
+\section{The FFT as an algorithm\quad\owner{B}}
+
+\begin{bigpicture}
+\begin{itemize}
+\item Computing all $N$ DFT sums directly costs $N$ multiplications each: $\mathcal O(N^2)$ in total.
+\item If $N$ is even, split the samples into even and odd indices. Each half is a DFT of size $N/2$, and the two halves combine with $N$ extra operations (the ``butterfly'').
+\item Repeating the split $\log_2N$ times gives $\mathcal O(N\log N)$. For $N=10^6$ that is about $2\times10^7$ operations instead of $10^{12}$.
+\item The FFT does not change the answer, only the cost. In matrix terms it factors the dense DFT matrix into $\log_2N$ sparse factors. It is also very accurate: round-off grows only like $\log N$.
+\end{itemize}
+\end{bigpicture}
+
+\subsection{Deriving radix-2 Cooley--Tukey\quad\LATER}
+
+Work with the unscaled sum $S_k=\sum_{j=0}^{N-1}f_j\,w^{jk}$, where $w=\e^{-2\pi i/N}$, so $\tilde f_k=S_k/N$. Let $N=2M$.
+
+\step{1} Split the sum into even indices $j=2r$ and odd indices $j=2r+1$, for $r=0,\dots,M-1$:
+\[
+  S_k=\sum_{r=0}^{M-1}f_{2r}\,w^{2rk}+\sum_{r=0}^{M-1}f_{2r+1}\,w^{(2r+1)k}.
+\]
+
+\step{2} Take the factor $w^k$ out of the odd sum:
+\[
+  S_k=\sum_{r}f_{2r}\,(w^2)^{rk}+w^k\sum_{r}f_{2r+1}\,(w^2)^{rk}.
+\]
+
+\step{3} Note $w^2=\e^{-2\pi i/M}$, the root of unity for size $M$. So the two sums are DFTs of size $M$:
+\[
+  S_k=E_k+w^kO_k,\qquad E_k=\text{DFT}_M(f_0,f_2,\dots)_k,\quad O_k=\text{DFT}_M(f_1,f_3,\dots)_k .
+\]
+
+\step{4} $E_k$ and $O_k$ repeat with period $M$ in $k$, and $w^{k+M}=w^k\e^{-\pi i}=-w^k$. So for $k=0,\dots,M-1$:
+\[
+  \boxed{\,S_k=E_k+w^kO_k,\qquad S_{k+M}=E_k-w^kO_k\,}
+\]
+One multiplication $w^kO_k$ gives two outputs. This is the \emph{butterfly}.
+
+\step{5} Recurse on $E$ and $O$ until size $1$, where the DFT of one number is the number itself.
+
+\subsection{The cost\quad\LATER}
+
+\step{1} Let $T(N)$ be the operation count. Two half-size DFTs plus $M$ butterflies (each a constant number $c$ of operations, so $cN$ in total) give
+\[
+  T(N)=2\,T(N/2)+cN .
+\]
+
+\step{2} Take $N=2^s$ and divide by $N$:
+\[
+  \frac{T(2^s)}{2^s}=\frac{T(2^{s-1})}{2^{s-1}}+c .
+\]
+
+\step{3} Each halving adds $c$; after $s$ halvings,
+\[
+  \frac{T(N)}{N}=T(1)+cs,\qquad\text{so}\qquad T(N)=N\,T(1)+cN\log_2N=\mathcal O(N\log N).
+\]
+
+\begin{lstlisting}
+import numpy as np
+
+def fft(f):
+    """Radix-2 FFT: S_k = sum_j f_j exp(-2 pi i j k / N).
+    len(f) must be a power of 2."""
+    N = len(f)
+    if N == 1:
+        return np.asarray(f, dtype=complex)
+    E = fft(f[0::2])                                  # even samples
+    O = fft(f[1::2])                                  # odd samples
+    w = np.exp(-2j * np.pi * np.arange(N // 2) / N)   # twiddle factors w^k
+    return np.concatenate([E + w * O, E - w * O])     # butterflies
+\end{lstlisting}
+
+Check: \texttt{np.allclose(fft(f), np.fft.fft(f))} should be \texttt{True}.
+
+\subsection{Round-off\quad\LATER}
+
+Each output of the FFT passes through only $\log_2N$ butterfly stages, while a naive sum adds $N$ terms. Known bounds give relative error of order $\varepsilon\log_2N$ for the FFT versus order $\varepsilon N$ for the naive DFT in the worst case, with $\varepsilon\approx1.1\times10^{-16}$ (Higham, Ch.~24). In practice both grow more slowly, roughly like square roots of these, because rounding errors partly cancel. This is a good experiment for the stability question from the Errors notes (\S5).
+
+\begin{experiments}
+\begin{enumerate}[label=\arabic*.]
+\item Correctness: our \texttt{fft} against \texttt{np.fft.fft} for random inputs, $N=2^1,\dots,2^{16}$.
+\item Timing: naive $\mathcal O(N^2)$ DFT, our recursive FFT and \texttt{np.fft.fft} for $N=2^6,\dots,2^{18}$, on a log-log plot with reference slopes $N^2$ and $N\log N$.
+\item Round-off: compute in \texttt{float64}, use a high-precision result (e.g.\ \texttt{mpmath}, or \texttt{float128} where available) as reference, and plot relative error against $N$ for both methods.
+\end{enumerate}
+\end{experiments}
+
+\begin{resources}
+\begin{itemize}
+\item Video: Reducible, \href{https://www.youtube.com/watch?v=h7apO7q16V0}{The Fast Fourier Transform (FFT): Most Ingenious Algorithm Ever?} (28 min). Derivation via polynomial evaluation; also covers application A4.
+\item G.~Strang, \href{https://math.mit.edu/icg/resources/teaching/18.085-spring2015/FFT_Facts.pdf}{The FFT in three-and-a-half facts} (MIT 18.085 handout). The matrix-factorisation view in two pages.
+\item MIT 18.335, \href{https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/edf5b798bef2f1cfe687a6bfcd32a03a_MIT18_335JS19_lec38.pdf}{Lecture notes on the FFT} (Introduction to Numerical Methods, Spring 2019).
+\item N.~J.~Higham, \emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed., SIAM, 2002, Ch.~24 (error analysis of the FFT).
+\item J.~W.~Cooley and J.~W.~Tukey, An algorithm for the machine calculation of complex Fourier series, \emph{Mathematics of Computation} 19 (1965), 297--301. The original paper (5 pages).
+\end{itemize}
+\end{resources}
+
+% =====================================================================
+\section{Applications\quad\owner{C}}
+
+\begin{bigpicture}
+Every application uses one geometric fact from Parts 1--2:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+ & Application & The idea in one line \\
+\midrule
+A1 & Compression & Keep the largest coordinates; Parseval gives the error exactly. \\
+A2 & Denoising & Project onto low frequencies, where a smooth signal lives. \\
+A3 & Linear ODE & Differentiation is diagonal: $\frac{\mathrm d}{\mathrm dx}\e^{ikx}=ik\,\e^{ikx}$. Solve one mode at a time. \\
+A4 & Polynomial multiplication & Convolution of coefficients becomes pointwise multiplication after an FFT. \\
+A5 & Nonlinear ODE (optional) & Collocation turns it into a nonlinear system; solve it with Newton from the rootfinding notes. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+A1 and A3 are the core. A3 gives the headline plot: spectral error against finite-difference error.
+\end{bigpicture}
+
+\subsection{A1: compression\quad\LATER}
+
+By Parseval (Part~1, \S4) the squared $L^2$ error of any approximation using a set $K$ of modes is $2\pi\sum_{k\notin K}\lvert\hat f_k\rvert^2$. So:
+
+\step{1} To minimise the error with $m$ modes, keep the $m$ coefficients of largest modulus and set the rest to zero.
+
+\step{2} The error is then exactly the sum of the discarded squared coefficients; no further computation is needed.
+
+\textbf{Experiment.} Error against $m$ for a smooth signal and for a signal with jumps. Compare ``largest $m$'' with ``lowest $m$ frequencies''. For smooth $f$ they coincide; for a jump they do not. This connects to JPEG and MP3, which use the same idea with cosine transforms.
+
+\subsection{A2: denoising\quad\LATER}
+
+Observe $y_j=f(x_j)+\eta_j$, where $\eta_j$ is independent noise with variance $\sigma^2$.
+
+\step{1} Because $F/\sqrt N$ is unitary, the noise is spread equally over all $N$ frequencies: each $\tilde\eta_k$ has variance $\sigma^2/N$.
+
+\step{2} A smooth $f$ is concentrated in low frequencies (Part~1, \S6).
+
+\step{3} Keep only $\lvert k\rvert\le K$ and invert. The squared error has two parts: the dropped signal (bias, decreasing in $K$) and the kept noise, about $(2K+1)\sigma^2/N$ (increasing in $K$). The best cut-off $K$ balances them.
+
+\textbf{Experiment.} Plot the error against $K$ for a few noise levels and show the U-shape.
+
+\subsection{A3: the periodic linear ODE\quad\LATER}
+
+Problem: find $2\pi$-periodic $u$ with
+\[
+  -u''(x)+u(x)=g(x).
+\]
+
+\textbf{Spectral method.}
+
+\step{1} Take Fourier coefficients of both sides. By the derivative rule (Part~1, \S6) applied twice, $\widehat{(u'')}_k=(ik)^2\hat u_k=-k^2\hat u_k$.
+
+\step{2} So $k^2\hat u_k+\hat u_k=\hat g_k$, which gives
+\[
+  \hat u_k=\frac{\hat g_k}{1+k^2}\quad\text{for every }k .
+\]
+The denominator is never $0$, so the solution exists and is unique.
+
+\step{3} Numerically: \texttt{G = fft(g)}, divide by $1+k^2$, \texttt{u = ifft(...)}. The cost is $\mathcal O(N\log N)$ and there is no linear system to solve.
+
+\step{4} Error: the only error is the DFT/aliasing error of $g$, divided by $1+k^2$. So it is exponentially small in $N$ for analytic $g$.
+
+\textbf{Finite differences, for comparison.}
+
+\step{1} Replace $u''(x_j)$ by $(u_{j+1}-2u_j+u_{j-1})/h^2$ with periodic indices, giving a linear system.
+
+\step{2} To find its accuracy, apply the difference operator to one Fourier mode $\e^{ikx}$:
+\[
+  \frac{\e^{ik(x+h)}-2\e^{ikx}+\e^{ik(x-h)}}{h^2}
+  =\e^{ikx}\,\frac{2\cos kh-2}{h^2}
+  =-\e^{ikx}\,\frac{4}{h^2}\sin^2\!\frac{kh}{2}.
+\]
+
+\step{3} Expand the sine with Taylor's theorem (Errors notes, \S4.1):
+\[
+  \frac{4}{h^2}\sin^2\!\frac{kh}{2}=k^2-\frac{k^4h^2}{12}+\mathcal O(k^6h^4).
+\]
+The exact value is $k^2$, so each mode is differentiated with error $\mathcal O(h^2)$, independent of how smooth $u$ is.
+
+\step{4} Nice point for the presentation: the finite-difference matrix is \emph{circulant}, so the DFT diagonalises it too (its eigenvalues are exactly the expression in Step 2). Both methods are ``diagonal in the Fourier basis'': finite differences use the approximate symbol $\frac4{h^2}\sin^2\frac{kh}2$, spectral uses the exact symbol $k^2$.
+
+\begin{experiments}
+Manufactured solution: pick $u(x)=\e^{\sin x}$, compute $g=-u''+u$ analytically, solve both ways for $N=8,16,\dots,1024$, and plot the max error against $N$ on a log-log plot. Expect a straight line of slope $-2$ for finite differences, and a curve dropping to about $10^{-15}$ by $N\approx30$ for the spectral method. Repeat with a $u$ of limited smoothness, e.g.\ $\lvert\sin x\rvert^3$, to show that spectral accuracy depends on smoothness.
+\end{experiments}
+
+\subsection{A4: fast polynomial multiplication\quad\LATER}
+
+To multiply $a(x)=\sum_{j<n}a_jx^j$ and $b(x)=\sum_{j<n}b_jx^j$, the product coefficients are the convolution $c_m=\sum_ja_jb_{m-j}$, which costs $\mathcal O(n^2)$.
+
+\step{1} Pad $a$ and $b$ with zeros to length $N\ge2n-1$ (a power of 2), so the circular convolution equals the ordinary one.
+
+\step{2} Convolution theorem: with $A_k=\sum_ja_jw^{jk}$ and similarly $B_k$,
+\[
+  \sum_m c_m\,w^{mk}=\sum_j a_j\,w^{jk}\sum_m b_{m-j}\,w^{(m-j)k}=A_kB_k .
+\]
+
+\step{3} So $\mathbf c=\text{IFFT}(\text{FFT}(\mathbf a)\cdot\text{FFT}(\mathbf b))$, at cost $\mathcal O(N\log N)$.
+
+\textbf{Experiment.} Timing against \texttt{np.convolve}. For integer coefficients, round the result and find the size at which round-off produces wrong digits. This is a nice stability point.
+
+\subsection{A5: a nonlinear periodic ODE (optional)\quad\LATER}
+
+Problem: $-u''+u^3=g$, periodic. Unknowns are the grid values $\mathbf u\in\mathbb R^N$.
+
+\step{1} Spectral second derivative: $D_2\mathbf u=\text{IFFT}\big(-k^2\cdot\text{FFT}(\mathbf u)\big)$. As a matrix, $D_2=F^{-1}\operatorname{diag}(-k^2)F$.
+
+\step{2} The collocation equations form the nonlinear system
+\[
+  \mathbf F(\mathbf u)=-D_2\mathbf u+\mathbf u^3-\mathbf g=\mathbf 0
+\]
+(cube taken entrywise).
+
+\step{3} Jacobian: $J(\mathbf u)=-D_2+\operatorname{diag}(3u_j^2)$.
+
+\step{4} Newton for systems (rootfinding notes, \S8.4): solve $J(\mathbf u^{(m)})\mathbf s=-\mathbf F(\mathbf u^{(m)})$, then set $\mathbf u^{(m+1)}=\mathbf u^{(m)}+\mathbf s$. Start from the solution of the linear problem A3.
+
+\textbf{Experiment.} Manufactured solution again. Report the spectral accuracy in $N$ \emph{and} the quadratic convergence of Newton in $m$, using the observed-order estimator $\hat p$ from the rootfinding notes (Appendix A.7). This links our project to two earlier course topics.
+
+\begin{resources}
+\begin{itemize}
+\item L.~N.~Trefethen, \emph{Spectral Methods in MATLAB}, Ch.~1 (finite differences versus spectral, the headline comparison), Ch.~3 (periodic grids, FFT differentiation), Ch.~13--14 (nonlinear problems). Programs \texttt{p1.m}--\texttt{p5.m} translate directly to Python. \href{https://people.maths.ox.ac.uk/trefethen/spectral.html}{Book page and code}.
+\item Video: Steve Brunton, \href{https://www.classcentral.com/course/youtube-fourier-analysis-80314}{Fourier Analysis series}, the FFT, image compression and denoising episodes (Python versions available).
+\item Video: Reducible, \href{https://www.youtube.com/watch?v=h7apO7q16V0}{FFT video}, first half, for A4.
+\end{itemize}
+\end{resources}
+
+% =====================================================================
+\section{Python conventions to agree on early\quad\LATER}
+
+Mismatched conventions are the most common source of bugs in this kind of project. Agree on these before writing any code.
+
+\begin{itemize}
+\item \texttt{np.fft.fft(f)} returns $S_k=N\tilde f_k$, without the $1/N$ factor. \texttt{np.fft.ifft} includes the $1/N$. Our coefficients are therefore \texttt{np.fft.fft(f)/N}.
+\item Output order is $k=0,1,\dots,N/2-1$ followed by the negative frequencies $-N/2,\dots,-1$. Get the matching $k$ values with \texttt{k = np.fft.fftfreq(N, d=1/N)}, and use \texttt{np.fft.fftshift} for plotting.
+\item The grid is $x_j=2\pi j/N$ on $[0,2\pi)$ and does \emph{not} include $2\pi$: \texttt{x = 2*np.pi*np.arange(N)/N}.
+\item For the derivative, $ik$ multiplies the coefficients. For even $N$, set the Nyquist mode $k=-N/2$ to zero when taking odd derivatives (Trefethen, Ch.~3).
+\item Reference: \href{https://numpy.org/doc/stable/reference/routines.fft}{NumPy \texttt{numpy.fft} documentation}, the section on implementation details and normalisation.
+\end{itemize}
+
+\begin{lstlisting}
+N = 64
+x = 2*np.pi*np.arange(N)/N
+k = np.fft.fftfreq(N, d=1/N)           # integer wavenumbers in NumPy order
+c = np.fft.fft(np.exp(np.sin(x))) / N  # our coefficients  f~_k
+du = np.fft.ifft(1j*k * c * N).real    # spectral derivative of exp(sin x)
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.bbl
+*.blg
+
+# Personal AI-assistant config: keep it local, not in the shared repo
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
