@@ -24,6 +24,13 @@ def test_dft_matrix_is_scaled_unitary():
     assert np.isclose(np.linalg.cond(F), 1.0)
 
 
+@pytest.mark.parametrize("N", [6, 7, 98, 1024])
+def test_wavenumbers_are_exact_integers(N):
+    k = wavenumbers(N)
+    assert np.array_equal(k, np.rint(k))
+    assert np.array_equal(np.sort(k), np.arange(-(N // 2), N - N // 2))
+
+
 def test_coefficients_known_function():
     # 1/(2 - cos x) has hat f_k = (2 - sqrt 3)^{|k|} / sqrt 3 exactly
     N = 64
