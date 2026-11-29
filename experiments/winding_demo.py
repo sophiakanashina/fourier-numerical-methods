@@ -48,8 +48,11 @@ for ax, k in zip(axes, (2, 3)):
     ax.set_ylim(-2.3, 2.6)
     ax.set_xlabel("real part")
     ax.set_ylabel("imaginary part")
-    verdict = "frequency present" if k == 3 else "frequency absent"
-    ax.set_title(rf"winding frequency $k={k}$: {verdict}")
+    if k == 3:
+        title = r"winding at $k=3$: $f$ contains frequency 3" + "\n" + r"points pile up, centre of mass $=\hat f_3=\frac{1}{2}$"
+    else:
+        title = r"winding at $k=2$: $f$ has no frequency 2" + "\n" + r"points spread evenly, centre of mass $=0$"
+    ax.set_title(title, fontsize=11)
     ax.legend(fontsize=9, loc="upper center", frameon=False)
 
 fig.suptitle(r"$f(x)=1+\cos 3x$, $N=16$ samples wound around the origin", fontsize=12)
