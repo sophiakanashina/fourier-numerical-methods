@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fourier Approximation as an Orthogonal Basis Method</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="glyphs.js"></script>
+<style>
+/* Theme: black board, faint blue circles, yellow pen, everything in Computer Modern (KaTeX_Main). */
+:root{--bg:#f7f4ee;--fg:#1c1d22;--mute:#6b6f78;--line:#1c1d2218;--circle:#3b7dd8;--pen:#e8590c;--teal:#0f8a6c;--red:#c92a2a;
+  --serif:KaTeX_Main,"Latin Modern Roman","CMU Serif",Georgia,serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--serif);overflow:hidden}
+section{position:absolute;inset:0;padding:6vh 6vw 7vh;display:flex;flex-direction:column;justify-content:center;gap:1.2rem;
+  opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+section.on{opacity:1;visibility:visible;transition-delay:0s}
+.epi{position:relative;display:block;flex:none}
+.epi canvas{position:absolute;pointer-events:none}
+h1.epi{font-size:clamp(2.8rem,6.6vw,6rem);margin:0} h1.sub{font-size:clamp(1.6rem,3.6vw,3.2rem);margin:-.3rem 0 1.2rem}
+h2{font-weight:400;font-size:clamp(2rem,min(3.6vw,6vh),3.4rem);margin:0 0 .4rem;line-height:1.15;position:relative;padding-bottom:.6rem}
+h2::after{content:"";position:absolute;left:0;bottom:0;width:3.5rem;height:3px;background:var(--pen);border-radius:2px}
+.divider h2{font-size:clamp(3rem,min(7vw,11vh),6.2rem)} .divider h2::after{width:6rem}
+.divider{justify-content:center;padding-right:46vw} .divider>*{position:relative;z-index:1}
+.num{color:var(--pen);font-size:clamp(1.1rem,1.6vw,1.5rem);letter-spacing:.3em}
+.kicker{position:absolute;top:4vh;left:6vw;color:var(--mute);font-size:clamp(.85rem,1.1vw,1.05rem);letter-spacing:.22em;text-transform:uppercase}
+.kicker b{color:var(--pen);font-weight:400;margin-right:.8em}
+p,li{font-size:clamp(1.15rem,min(1.85vw,3.2vh),1.85rem);line-height:1.45;max-width:64ch;margin:0}
+ul{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.7rem} li::marker{color:var(--pen)}
+.mute{color:var(--mute)} .pen{color:var(--pen)} .blue{color:var(--circle)} .teal{color:var(--teal)} .red{color:var(--red)}
+.team{display:flex;gap:2.5rem;color:var(--mute);font-size:clamp(1.1rem,1.6vw,1.45rem)}
+.fade>*,.fade .stack>*,.fade>ul>li{opacity:0;transform:translateY(12px);transition:opacity .6s,transform .6s}
+section.drawn .fade>*,section.drawn .fade .stack>*,section.drawn .fade>ul>li{opacity:1;transform:none}
+section.drawn .fade>:nth-child(2),section.drawn .fade .stack>:nth-child(2),section.drawn .fade>ul>li:nth-child(2){transition-delay:.15s}
+section.drawn .fade>:nth-child(3),section.drawn .fade .stack>:nth-child(3),section.drawn .fade>ul>li:nth-child(3){transition-delay:.3s}
+section.drawn .fade>:nth-child(4),section.drawn .fade .stack>:nth-child(4),section.drawn .fade>ul>li:nth-child(4){transition-delay:.45s}
+section.drawn .fade>:nth-child(n+5),section.drawn .fade .stack>:nth-child(n+5),section.drawn .fade>ul>li:nth-child(n+5){transition-delay:.6s}
+.fade .stack,.fade>ul{opacity:1;transform:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
+.row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:3rem;align-items:center}
+.stack{display:flex;flex-direction:column;gap:1.1rem}
+img.fig{display:block;max-width:100%;max-height:66vh;margin:auto;background:#fff;border-radius:10px;padding:.4rem;border:1px solid #1c1d2214;box-shadow:0 10px 40px #1c1d2226}
+.big{font-size:clamp(1.35rem,min(2.3vw,4vh),2.2rem)} .eq{font-size:clamp(1.3rem,min(2.1vw,3.6vh),2.1rem)}
+.box{border:1px solid var(--line);border-left:3px solid var(--pen);padding:.9rem 1.2rem;border-radius:4px;background:#ffffffb0}
+table{border-collapse:collapse;font-size:clamp(1.05rem,min(1.65vw,2.9vh),1.6rem)} td,th{white-space:nowrap;padding:.45rem 1.1rem;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:400} td:first-child,th:first-child{text-align:left}
+table.cmp td{text-align:left;vertical-align:top;white-space:normal} table.cmp td:first-child{color:var(--pen)}
+.stats{display:flex;gap:2.8rem;flex-wrap:wrap}
+.stat b{display:block;font-weight:400;font-size:clamp(2.4rem,min(4.6vw,8vh),4.4rem);line-height:1.05;color:var(--pen)}
+.stat b.teal{color:var(--teal)} .stat span{display:block;color:var(--mute);font-size:clamp(.95rem,1.3vw,1.25rem);max-width:24ch;margin-top:.2rem}
+.ctl{display:flex;gap:1rem;align-items:center;color:var(--mute);font-size:1.2rem} input[type=range]{width:22rem;accent-color:var(--pen)}
+.todo{color:var(--red);border:1px dashed var(--red);padding:.15rem .5rem;border-radius:4px}
+canvas.amb{position:absolute;inset:0;z-index:0;width:100%;height:100%;z-index:0;pointer-events:none}
+svg text{font-family:var(--serif)}
+html{background:#f7f4ee}
+body{background:
+  radial-gradient(ellipse 65% 60% at 8% 0%, #3b7dd822, transparent 70%),
+  radial-gradient(ellipse 60% 60% at 100% 100%, #e8590c1c, transparent 70%),
+  linear-gradient(#3b7dd810 1px, transparent 1px) 0 0/36px 36px,
+  linear-gradient(90deg, #3b7dd810 1px, transparent 1px) 0 0/36px 36px,
+  #f7f4ee !important}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+section{z-index:1}
+
+#hud{position:fixed;right:2vw;bottom:2vh;color:var(--mute);font-size:.95rem;font-variant-numeric:tabular-nums}
+#bar{position:fixed;left:0;bottom:0;height:3px;background:var(--pen);opacity:.6;transition:width .3s}
+@media (prefers-reduced-motion:reduce){section{transition:none}}
+@media (prefers-reduced-motion:reduce){.fade>*,.fade .stack>*,.fade>ul>li{transition:none}}
+@media (max-width:800px){.row,.g2{grid-template-columns:1fr;gap:1rem} img.fig{max-height:40vh}}
+</style></head><body>
+
+<!-- ============ TITLE ============ -->
+<section>
+  <h1 class="epi" data-epi="Fourier Approximation"></h1>
+  <h1 class="epi sub" data-epi="as an Orthogonal Basis Method"></h1>
+  <p class="fade mute">Theory, DFT/FFT and applications · Numerical Methods, IE University · Prof. Miguel Vaquero · December 2026</p>
+  <div class="team fade"><span>Sophia Kanashina</span><span>Sandu</span><span>Claudia</span></div>
+</section>
+
+<section><h2>The question</h2>
+  <div class="stack fade">
+    <p class="big box">What do we gain, in <span class="pen">accuracy</span>, <span class="pen">stability</span> and <span class="pen">computational cost</span>, by approximating periodic functions in an orthogonal Fourier basis instead of with the polynomial interpolation and finite differences from class?</p>
+    <ul>
+      <li><b>Theory:</b> why is the truncated Fourier series the best $L^2$ approximation, and how does its error depend on smoothness?</li>
+      <li><b>Numerical methods:</b> how accurate is the DFT, why is it well conditioned, how does the FFT get from $\mathcal O(N^2)$ to $\mathcal O(N\log N)$?</li>
+      <li><b>Applications:</b> compression, denoising, polynomial multiplication, a periodic ODE against finite differences.</li>
+    </ul>
+  </div></section>
+
+<!-- ============ 1 MOTIVATION ============ -->
+<section class="divider"><div class="num">PART 1</div><h2>Choosing a basis</h2>
+  <p class="fade mute">Interpolation means picking a basis and solving for coefficients. The basis decides how hard that system is.</p></section>
+
+<section><h2>Pick a basis, solve a system</h2>
+  <div class="g2 fade">
+    <ul>
+      <li>Monomials $1,x,x^2,\dots$: full Vandermonde system.</li>
+      <li>Newton basis: triangular (divided differences).</li>
+      <li>Lagrange basis: the identity, nothing to solve.</li>
+      <li>Approximating a <i>whole function</i>: the error must be orthogonal to every basis function.</li>
+    </ul>
+    <div class="stack">
+      <p class="eq">$$\sum_m \langle\phi_m,\phi_k\rangle\,c_m=\langle f,\phi_k\rangle\quad\text{for every }k$$</p>
+      <p>If the basis is <span class="pen">orthogonal</span>, the Gram matrix is diagonal:</p>
+      <p class="eq">$$c_k=\frac{\langle f,\phi_k\rangle}{\langle\phi_k,\phi_k\rangle}$$</p>
+      <p class="mute">One inner product per coefficient. No linear system.</p>
+    </div>
+  </div></section>
+
+<section><h2>Nearly parallel axes</h2>
+  <div class="g2 fade">
+    <div class="stack"><p>Monomials on $[0,1]$: the Gram matrix is the Hilbert matrix $H_{km}=\frac1{k+m+1}$. High powers of $x$ look almost the same, so the axes are nearly parallel.</p>
+      <p>Fourier on $[-\pi,\pi]$: $G=2\pi I$, perpendicular axes.</p>
+      <p class="mute">We lose about $\log_{10}\kappa$ digits. Double precision has 16.</p></div>
+    <div class="stack"><div class="stats"><div class="stat"><b>10¹⁶</b><span>κ, monomials, n = 12</span></div><div class="stat"><b class="teal">1</b><span>κ, Fourier, every n</span></div></div>
+    <table><tr><th>$n$</th><th>$\kappa_2(H_n)$</th><th>Fourier</th></tr>
+      <tr><td>4</td><td>$1.55\times10^{4}$</td><td class="teal">1</td></tr>
+      <tr><td>8</td><td>$1.53\times10^{10}$</td><td class="teal">1</td></tr>
+      <tr><td>12</td><td class="pen">$1.71\times10^{16}$</td><td class="teal">1</td></tr></table></div>
+  </div></section>
+
+<!-- ============ 2 THEORY ============ -->
+<section class="divider"><div class="num">PART 2</div><h2>Fourier approximation</h2>
+  <p class="fade mute">Functions as vectors, orthogonality, best $L^2$ approximation, Parseval, smoothness and decay.</p></section>
+
+<section><h2>Functions as vectors</h2>
+  <div class="g2 fade">
+    <div class="stack">
+      <p>$L^2(-\pi,\pi)$: functions with $\int|f|^2<\infty$. A function is a vector with one coordinate per $x$.</p>
+      <p class="eq">$$\langle f,g\rangle=\int_{-\pi}^{\pi}f(x)\,\overline{g(x)}\,dx,\qquad \|f\|_2=\sqrt{\langle f,f\rangle}$$</p>
+      <p class="mute">The conjugate keeps lengths positive: without it $f=i$ would have $\|f\|^2=-2\pi$.</p>
+    </div>
+    <div class="stack">
+      <p>The basis $e^{ikx}$ is orthogonal: $\ell=k-m\neq0$ makes whole turns around the circle, which cancel.</p>
+      <p class="eq">$$\int_{-\pi}^{\pi}e^{ikx}\,\overline{e^{imx}}\,dx=\begin{cases}2\pi,&k=m\\0,&k\neq m\end{cases}$$</p>
+      <p>So $\hat f_k=\dfrac{1}{2\pi}\displaystyle\int_{-\pi}^{\pi}f(x)e^{-ikx}dx$ and $G=2\pi I$, $\kappa=1$.</p>
+    </div>
+  </div></section>
+
+<section><h2>Best approximation is a projection</h2>
+  <div class="g2 fade">
+    <svg viewBox="0 0 520 330" role="img" aria-label="Orthogonal projection of f onto the plane T_n">
+      <polygon points="30,250 330,300 500,215 200,175" fill="#3b7dd814" stroke="#3b7dd8" stroke-opacity=".5"/>
+      <text x="455" y="250" fill="#3b7dd8" font-size="22"><tspan font-style="italic">T</tspan><tspan baseline-shift="sub" font-size="13">n</tspan></text>
+      <line x1="260" y1="235" x2="260" y2="50" stroke="#e8590c" stroke-width="2.5"/>
+      <line x1="260" y1="50" x2="140" y2="250" stroke="#c92a2a" stroke-width="2" stroke-dasharray="6 5"/>
+      <line x1="260" y1="235" x2="140" y2="250" stroke="#1c1d22" stroke-opacity=".6" stroke-width="2"/>
+      <polyline points="260,217 278,215 278,233" fill="none" stroke="#1c1d22" stroke-opacity=".7"/>
+      <circle cx="260" cy="50" r="5" fill="#1c1d22"/><circle cx="260" cy="235" r="5" fill="#e8590c"/><circle cx="140" cy="250" r="5" fill="#c92a2a"/>
+      <text x="272" y="48" fill="#1c1d22" font-size="22" font-style="italic">f</text>
+      <text x="270" y="262" fill="#e8590c" font-size="20"><tspan font-style="italic">S</tspan><tspan baseline-shift="sub" font-size="13">n</tspan><tspan font-style="italic">f</tspan></text>
+      <text x="112" y="275" fill="#c92a2a" font-size="20" font-style="italic">p</text>
+      <text x="270" y="140" fill="#e8590c" font-size="18"><tspan font-style="italic">f</tspan> − <tspan font-style="italic">S</tspan><tspan baseline-shift="sub" font-size="13">n</tspan><tspan font-style="italic">f</tspan> ⟂ <tspan font-style="italic">T</tspan><tspan baseline-shift="sub" font-size="13">n</tspan></text>
+    </svg>
+    <div class="stack">
+      <p>For any other $p\in\mathcal T_n$, Pythagoras:</p>
+      <p class="eq">$$\|f-p\|^2=\|f-S_nf\|^2+\|S_nf-p\|^2$$</p>
+      <p>Error = size of what we dropped (Parseval, needs completeness):</p>
+      <p class="eq">$$\|f-S_nf\|_2^2=2\pi\sum_{|k|>n}|\hat f_k|^2$$</p>
+      <p class="mute">Check: the sawtooth $f(x)=x$ gives $\sum_{k\ge1}1/k^2=\pi^2/6$.</p>
+    </div>
+  </div></section>
+
+<section><h2>Gibbs phenomenon</h2>
+  <div class="row fade">
+    <img class="fig" src="fig/gibbs_sawtooth.png" alt="Partial sums of the sawtooth, the overshoot near the jump, and overshoot height against L2 error">
+    <ul>
+      <li>$L^2$ error $\to0$ like $n^{-1/2}$.</li>
+      <li>Next to the jump the peak tends to $2\,\mathrm{Si}(\pi)\approx3.704$ instead of $\pi$: an overshoot of $0.56$, about <span class="pen">9%</span> of the jump.</li>
+      <li>More terms make it <i>thinner</i> (width $\sim1/n$), not lower.</li>
+      <li>$L^2$ measures area, not height: area $\approx0.56^2/n\to0$.</li>
+    </ul>
+  </div></section>
+
+<section><h2>Smoothness controls decay</h2>
+  <div class="g2 fade">
+    <div class="stack">
+      <p>Derivative rule (needs periodicity: the boundary term $f(\pi)-f(-\pi)$ vanishes):</p>
+      <p class="eq">$$\widehat{(f')}_k=ik\,\hat f_k$$</p>
+      <p>Each continuous periodic derivative divides $|\hat f_k|$ by one more $|k|$.</p>
+      <p class="box"><span class="pen">Spectral accuracy:</span> the order grows with smoothness. Analytic: $\rho^{-20}\approx3.6\times10^{-12}$ vs a 2nd-order method's $20^{-2}=2.5\times10^{-3}$.</p>
+    </div>
+    <table><tr><th>function</th><th>$|\hat f_k|$</th><th>$\|f-S_nf\|_2$</th></tr>
+      <tr><td>sawtooth $x$ (jump)</td><td>$1/|k|$</td><td>$n^{-1/2}$</td></tr>
+      <tr><td>$|x|$ (kink)</td><td>$\sim k^{-2}$</td><td>$n^{-3/2}$</td></tr>
+      <tr><td>$|\sin x|^3$</td><td>$\sim k^{-4}$</td><td>$n^{-7/2}$</td></tr>
+      <tr><td>$\frac1{2-\cos x}$ (analytic)</td><td>$\rho^{-|k|}/\sqrt3$</td><td class="pen">$\rho^{-n}$</td></tr></table>
+  </div></section>
+
+<!-- ============ 3 DFT ============ -->
+<section class="divider"><div class="num">PART 3</div><h2>The DFT</h2>
+  <p class="fade mute">The trapezoidal rule on the coefficient integral. Exactly orthogonal on the grid: $\kappa=1$. The price is aliasing.</p></section>
+
+<section><h2>The DFT is the trapezoidal rule</h2>
+  <div class="g2 fade">
+    <div class="stack">
+      <p>Sample at $x_j=2\pi j/N$. The trapezoidal rule on $\hat f_k$: the two endpoints are the same point, so every node gets weight $h$.</p>
+      <p class="eq">$$\tilde f_k=\frac1N\sum_{j=0}^{N-1}f(x_j)\,e^{-ikx_j}$$</p>
+      <p class="mute">For a general integrand the trapezoidal rule is $\mathcal O(h^2)$. For a smooth periodic one the endpoint error terms cancel, and the error falls exponentially.</p>
+    </div>
+    <div class="stack">
+      <p>Two meanings at once:</p>
+      <ul><li>approximate Fourier coefficients;</li>
+        <li><i>exact</i> coefficients of the trigonometric interpolant: $A^*A=NI$, so $\mathbf c=\frac1NA^*\mathbf f$.</li></ul>
+      <p>$A/\sqrt N$ is a rotation: <span class="teal">$\kappa(A)=1$</span>. Vandermonde on equispaced points: $\kappa\approx1.8\times10^{13}$ for $N=30$.</p>
+    </div>
+  </div></section>
+
+<section><h2>A coefficient is a centre of mass</h2>
+  <div class="row fade">
+    <img class="fig" src="fig/winding_demo.png" alt="Samples of 1+cos 3x wound around the origin at k=2 and k=3">
+    <ul>
+      <li>Plot $f(x_j)e^{-ikx_j}$: the graph wound $k$ times around the origin.</li>
+      <li>Average = centre of mass = $\tilde f_k$.</li>
+      <li>Wrong frequency: points balance, centre $0$.</li>
+      <li>Matching frequency: points pile up, centre $\hat f_3=\tfrac12$.</li>
+    </ul>
+  </div></section>
+
+<section><h2>Aliasing</h2>
+  <div class="row fade">
+    <img class="fig" src="fig/aliasing_demo.png" alt="sin 9x and sin x agree at 8 equispaced points">
+    <div class="stack">
+      <p>On $N$ points, frequencies $k$ and $k+N$ look the same: $e^{iNx_j}=1$.</p>
+      <p class="eq">$$\tilde f_k=\sum_{\ell\in\mathbb Z}\hat f_{k+\ell N}$$</p>
+      <p>The <span class="pen">only</span> error of the DFT is the sum of the aliases, so it decays as fast as the coefficients do.</p>
+    </div>
+  </div></section>
+
+<section><h2>DFT accuracy follows smoothness</h2>
+  <div class="stack fade">
+    <img class="fig" style="max-height:52vh" src="fig/dft_convergence.png" alt="DFT coefficient error against N for four test functions">
+    <p>Fitted slopes: <span class="pen">$-0.98$</span> (jump), <span class="pen">$-1.99$</span> (kink), <span class="pen">$-3.92$</span> ($|\sin x|^3$), predicted $-1,-2,-4$. Analytic: $\log_{10}E$ drops $0.286$ per point (theory $0.286$), machine precision at $N=52$.</p>
+  </div></section>
+
+<section><h2>No Runge phenomenon</h2>
+  <div class="row fade">
+    <img class="fig" src="fig/runge_trig_vs_poly.png" alt="Runge's function: equispaced polynomial vs trigonometric interpolation">
+    <div class="stack">
+      <p>$f=\frac1{1+25x^2}$, substitute $x=\cos\theta$: periodic and analytic in $\theta$. Equispaced $\theta$ gives Chebyshev points.</p>
+      <table><tr><th>values</th><th>polynomial</th><th>trig</th></tr>
+        <tr><td>13</td><td>$3.7$</td><td>$8.4\times10^{-2}$</td></tr>
+        <tr><td>21</td><td>$60$</td><td>$1.8\times10^{-2}$</td></tr>
+        <tr><td>61</td><td class="red">$2.8\times10^{8}$</td><td class="teal">$6.4\times10^{-6}$</td></tr></table>
+      <p class="mute">Rate $0.0859$ decades per value; theory $\log_{10}\rho=0.0863$.</p>
+    </div>
+  </div></section>
+
+<!-- ============ 4 FFT ============ -->
+<section class="divider"><div class="num">PART 4</div><h2>The FFT</h2>
+  <p class="fade mute">The same numbers in $\mathcal O(N\log N)$ instead of $\mathcal O(N^2)$.</p></section>
+
+<section><h2>Divide and conquer</h2>
+  <div class="stack fade">
+    <p>Naive DFT: $\mathbf S=F_N\mathbf f$, $N$ outputs × $N$ terms = $\mathcal O(N^2)$. Split the samples into even and odd indices: two DFTs of half the size, $E$ and $O$.</p>
+    <p class="eq">$$S_k=E_k+\omega^kO_k,\qquad S_{k+N/2}=E_k-\omega^kO_k,\qquad \omega=e^{-2\pi i/N}$$</p>
+    <p>Uses $\omega^2=e^{-2\pi i/(N/2)}$ and $\omega^{k+N/2}=-\omega^k$: one multiplication feeds two outputs.</p>
+    <p class="box">$T(N)=2T(N/2)+cN\ \Rightarrow\ T(N)=cN\log_2N$: $\log_2N$ levels, $cN$ work each. For $N=2^{20}$: $1.1\times10^{12}$ vs $2.1\times10^{7}$.</p>
+  </div></section>
+
+<section><h2>The butterfly</h2>
+  <div class="row fade">
+    <svg id="bfly" viewBox="0 0 760 430" role="img" aria-label="Radix-2 butterfly diagram for N equals 8"></svg>
+    <div class="stack">
+      <p>$N=8$: $\log_28=3$ stages of $4$ butterflies. Inputs in bit-reversed order.</p>
+      <p>Our code, <code>fft_radix2</code>:</p>
+      <ul><li>two recursive calls → $E_k$, $O_k$</li>
+        <li><code>w = exp(-2j*pi*arange(N//2)/N)</code> → $\omega^k$</li>
+        <li><code>concatenate([E+w*O, E-w*O])</code> → butterflies</li></ul>
+      <p class="mute">Checked against <code>numpy.fft</code>.</p>
+    </div>
+  </div></section>
+
+<section><h2>Run time</h2>
+  <div class="row fade">
+    <img class="fig" src="fig/fft_timing.png" alt="Run time against N for the naive DFT, our FFT and numpy.fft">
+    <div class="stack">
+    <div class="stats"><div class="stat"><b>20.7×</b><span>our FFT vs naive DFT at N = 4096</span></div><div class="stat"><b class="teal">13,481×</b><span>NumPy vs naive DFT</span></div></div>
+    <ul>
+      <li>Naive $0.3348$ s, ours $0.01616$ s.</li>
+      <li>Slopes: our FFT $0.99$, NumPy $1.03$: both $N\log N$.</li>
+      <li>NumPy is $487\times$ faster than ours at $N=2^{18}$: same order, compiled code, no Python recursion.</li>
+      <li>At $N=64$ the naive DFT still wins: overhead beats arithmetic.</li>
+    </ul></div>
+  </div></section>
+
+<section><h2>Round-off</h2>
+  <div class="row fade">
+    <img class="fig" src="fig/fft_roundoff.png" alt="Relative round-off error against N, forward and round trip">
+    <div class="stack">
+    <div class="stats"><div class="stat"><b>327×</b><span>smaller forward error than naive, N = 1024</span></div></div>
+    <ul>
+      <li>Forward error vs 50-digit mpmath, $N=1024$: naive $1.32\times10^{-13}$, ours $4.04\times10^{-16}$, NumPy $2.33\times10^{-16}$.</li>
+      <li>Naive grows like $\varepsilon N$; both FFTs stay below $\varepsilon\log_2N$.</li>
+      <li>Round trip at $N=2^{18}$: $5.3\times10^{-16}$.</li>
+      <li class="pen">The FFT changes the cost, not the answer: same DFT in exact arithmetic.</li>
+    </ul></div>
+  </div></section>
+
+<section><h2>The title is a Fourier series</h2>
+  <div class="g2 fade">
+    <div class="stack"><p>Each letter outline of the title is a closed curve $z(t)=x(t)+iy(t)$. We sample it at $N=512$ points and take the DFT with <span class="pen">our own radix-2 FFT</span>:</p>
+      <p class="eq">$$z(t)\approx\sum_k c_k\,e^{ikt}$$</p>
+      <p>Each term is one circle of radius $|c_k|$ turning $k$ times. Keeping the largest $m$ circles is compression; Parseval gives the error.</p></div>
+    <div><canvas id="demo" width="900" height="420" style="width:100%;aspect-ratio:900/420"></canvas>
+      <div class="ctl"><label for="m">circles per contour</label><input id="m" type="range" min="1" max="64" value="3"><b id="mv" class="pen">3</b></div></div>
+  </div></section>
+
+<!-- ============ 5 APPLICATIONS ============ -->
+<section class="divider"><div class="num">PART 5</div><h2>Applications</h2>
+  <p class="fade mute">A spectral ODE solver against finite differences, compression, denoising, fast polynomial multiplication.</p></section>
+
+<section><h2>Differentiation is diagonal</h2>
+  <div class="g2 fade">
+    <div class="stack">
+      <p>Each $e^{ikx}$ is an eigenfunction of $d/dx$ with eigenvalue $ik$. For $-u''+u=g$, periodic:</p>
+      <p class="eq">$$(1+k^2)\,\hat u_k=\hat g_k\ \Rightarrow\ \hat u_k=\frac{\hat g_k}{1+k^2}$$</p>
+      <p>Two FFTs and one division per mode. $1+k^2\ge1$: always solvable.</p>
+    </div>
+    <div class="stack">
+      <p>Finite differences, 2nd order, a circulant system:</p>
+      <p class="eq">$$\frac{-u_{j-1}+2u_j-u_{j+1}}{h^2}+u_j=g_j$$</p>
+      <p class="mute">Test: $u=e^{\sin x}$, analytic, so $g=e^{\sin x}\sin x\,(1+\sin x)$ is known exactly.</p>
+    </div>
+  </div></section>
+
+<section><h2>Spectral vs finite differences</h2>
+  <div class="row fade">
+    <img class="fig" src="fig/a3_spectral_vs_fd.png" alt="Spectral method vs second-order finite differences for -u''+u=g">
+    <div class="stack">
+      <div class="stats"><div class="stat"><b>27,700</b><span>FD points to match spectral at N = 16</span></div></div>
+      <table><tr><th>$N$</th><th>spectral</th><th>finite diff.</th></tr>
+        <tr><td>16</td><td>$3.0\times10^{-9}$</td><td>$9.2\times10^{-3}$</td></tr>
+        <tr><td>32</td><td class="teal">$1.6\times10^{-16}$</td><td>$2.3\times10^{-3}$</td></tr>
+        <tr><td>64</td><td class="teal">$2.0\times10^{-16}$</td><td>$5.6\times10^{-4}$</td></tr>
+        <tr><td>128</td><td class="teal">$3.3\times10^{-16}$</td><td>$1.4\times10^{-4}$</td></tr></table>
+      <p>FD error falls $4\times$ per doubling ($N^{-2}$); spectral hits machine precision by $N=32$.</p>
+    </div>
+  </div></section>
+
+<section><h2>Compression</h2>
+  <div class="row fade" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)">
+    <img class="fig" src="fig/a1_compression.png" alt="Relative L2 error against the number of kept coefficients">
+    <div class="stack">
+      <div class="stats"><div class="stat"><b>33 / 256</b><span>coefficients give machine precision for a smooth function</span></div></div>
+      <p>Keep the $m$ largest of $N=256$ coefficients. Relative $L^2$ error:</p>
+      <table><tr><th>$m$</th><th>$e^{\sin x}$</th><th>$|x|$</th><th>sawtooth</th></tr>
+        <tr><td>5</td><td>$2.1\times10^{-2}$</td><td>$2.4\times10^{-2}$</td><td>$0.44$</td></tr>
+        <tr><td>17</td><td>$5.2\times10^{-9}$</td><td>$3.3\times10^{-3}$</td><td>$0.24$</td></tr>
+        <tr><td>33</td><td class="teal">$1.9\times10^{-16}$</td><td>$1.3\times10^{-3}$</td><td>$0.16$</td></tr></table>
+      <p>Parseval predicts it: measured − predicted $\le3.9\times10^{-15}$.</p>
+    </div>
+  </div></section>
+
+<section><h2>Denoising</h2>
+  <div class="stack fade">
+    <img class="fig" style="max-height:40vh" src="fig/a2_denoising.png" alt="Noisy samples, filtered signal, and error against the cut-off K">
+    <div class="stats"><div class="stat"><b>K = 5</b><span>best cut-off</span></div><div class="stat"><b>7.7×</b><span>smaller error than the noisy data</span></div></div>
+    <p>Keep only $|k|\le K$. Signal lives in low frequencies, noise everywhere: small $K$ cuts signal, large $K$ lets noise back. Noise $\sigma=0.3$, $N=256$: error $0.293\to0.038$.</p>
+  </div></section>
+
+<section><h2>Polynomial multiplication</h2>
+  <div class="row fade">
+    <img class="fig" src="fig/polymult_timing.png" alt="Time per polynomial product against degree: np.convolve, our FFT, and the same algorithm with numpy.fft">
+    <div class="stack">
+      <p class="eq">$$\mathbf c=\mathrm{ifft}\big(\mathrm{fft}(\mathbf a)\cdot\mathrm{fft}(\mathbf b)\big)$$</p>
+      <p class="mute">zero-padded to length $\ge\deg p+\deg q+1$: circular becomes linear convolution.</p>
+      <div class="stats"><div class="stat"><b>511</b><span>degree where the FFT method (numpy.fft) beats np.convolve</span></div></div>
+      <ul><li>Our recursive FFT: no crossover up to degree $65{,}535$, but the gap shrinks from $771\times$ to $3.7\times$.</li>
+        <li>Largest error before rounding $1.5\times10^{-11}<\tfrac12$: integer products come out exact.</li></ul>
+    </div>
+  </div></section>
+
+<!-- ============ 6 CONCLUSIONS ============ -->
+<section class="divider"><div class="num">PART 6</div><h2>Conclusions</h2>
+  <p class="fade mute">Accuracy, stability, cost, and where Fourier methods stop working.</p></section>
+
+<section><h2>The answer</h2>
+  <div class="fade">
+    <table class="cmp"><tr><th></th><th>course methods</th><th>Fourier basis</th></tr>
+      <tr><td>Accuracy</td><td>fixed order: FD $5.6\times10^{-4}$ at $N=64$; equispaced polynomials diverge (Runge)</td><td>order grows with smoothness: spectral ODE $2.0\times10^{-16}$ at $N=64$</td></tr>
+      <tr><td>Stability</td><td>Vandermonde $\kappa\approx1.8\times10^{13}$ ($N=30$)</td><td>$\kappa=1$ for every $N$</td></tr>
+      <tr><td>Cost</td><td>elimination $\mathcal O(N^3)$; DFT $\mathcal O(N^2)$</td><td>FFT $\mathcal O(N\log N)$: $20.7\times$ (ours), $13{,}481\times$ (NumPy) at $N=4096$</td></tr>
+      <tr><td>Requirement</td><td>any interval, any nodes</td><td>periodic $f$, equispaced grid</td></tr></table>
+  </div></section>
+
+<section><h2>Limitations</h2>
+  <div class="g2 fade">
+    <ul>
+      <li><b>Periodicity:</b> $e^x$ on $[-\pi,\pi]$ jumps when extended: $1/|k|$ decay and Gibbs.</li>
+      <li><b>Jumps</b> cap the accuracy at $N^{-1}$.</li>
+      <li><b>Radix-2</b> needs $N=2^m$ (general FFTs exist).</li>
+      <li><b>Uniform grids</b> only; variable-coefficient or nonlinear ODEs lose the diagonal structure.</li>
+      <li>Our timings depend on our machine and Python overhead.</li>
+    </ul>
+    <p class="box big">The fix for non-periodic $f$: $x=\cos\theta$. Chebyshev methods, still computed with the FFT.</p>
+  </div></section>
+
+<section class="divider"><h2>Questions?</h2>
+  <p class="fade mute">github.com/sophiakanashina/fourier-numerical-methods</p></section>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="hud"></div><div id="bar"></div>
+<script>
+// ---------- epicycle drawing ----------
+const C = {circle:"#3b7dd8", pen:"#e8590c", fg:"#1c1d22"};
+const M = 256;                                   // trace points per contour
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function prep(text, terms=64){                   // precompute trace points of every contour
+  const g = GLYPHS[text]; if(!g) return null;
+  const cs = g.c.map(t=>t.slice(0, terms));
+  const tr = cs.map(t=>{ const P=[]; for(let j=0;j<=M;j++){ const th=2*Math.PI*j/M; let x=0,y=0;
+      for(const [k,a,b] of t){ const c=Math.cos(k*th), s=Math.sin(k*th); x+=a*c-b*s; y+=a*s+b*c; } P.push([x,y]); } return P; });
+  return {box:g.box, cs, tr};
+}
+
+function drawShape(ctx, G, em, ox, oy, alpha){   // filled final letters (even-odd keeps holes in o, a, e)
+  ctx.beginPath();
+  for(const P of G.tr){ P.forEach(([x,y],j)=>j?ctx.lineTo(ox+x*em,oy+y*em):ctx.moveTo(ox+x*em,oy+y*em)); ctx.closePath(); }
+  ctx.globalAlpha=alpha; ctx.fillStyle=C.fg; ctx.fill("evenodd"); ctx.globalAlpha=1;
+}
+
+function drawFrame(ctx, G, em, ox, oy, tau){     // tau in [0,1]: left-to-right stagger
+  const [x0,,x1] = G.box;
+  const circ = new Path2D(), arms = new Path2D();
+  ctx.lineWidth = Math.max(1, em/45); ctx.strokeStyle = C.pen; ctx.lineJoin = "round";
+  G.cs.forEach((t,i)=>{
+    const s = 0.3*(t[0][1]-x0)/(x1-x0), p = Math.min(1, Math.max(0, (tau-s)/0.7));
+    if(!p) return;
+    const P = G.tr[i], n = Math.floor(p*M);
+    ctx.beginPath(); for(let j=0;j<=n;j++) j?ctx.lineTo(ox+P[j][0]*em, oy+P[j][1]*em):ctx.moveTo(ox+P[0][0]*em, oy+P[0][1]*em); ctx.stroke();
+    if(p>=1) return;
+    const th = 2*Math.PI*p; let x=0, y=0;
+    for(const [k,a,b] of t){
+      const nx = x + a*Math.cos(k*th) - b*Math.sin(k*th), ny = y + a*Math.sin(k*th) + b*Math.cos(k*th), r = Math.hypot(a,b)*em;
+      if(k && r>0.7){ circ.moveTo(ox+x*em+r, oy+y*em); circ.arc(ox+x*em, oy+y*em, r, 0, 2*Math.PI); arms.moveTo(ox+x*em, oy+y*em); arms.lineTo(ox+nx*em, oy+ny*em); }
+      x=nx; y=ny;
+    }
+  });
+  ctx.lineWidth = 1; ctx.globalAlpha = .28; ctx.strokeStyle = C.circle; ctx.stroke(circ);
+  ctx.globalAlpha = .6; ctx.strokeStyle = C.fg; ctx.stroke(arms); ctx.globalAlpha = 1;
+}
+
+class Epi {
+  constructor(el){
+    this.el = el; this.G = prep(el.dataset.epi);
+    el.setAttribute("role","heading"); el.setAttribute("aria-label", el.dataset.epi);
+    if(!this.G){ el.textContent = el.dataset.epi; return; }  // glyphs.js out of date: plain text fallback
+    this.cv = document.createElement("canvas"); el.appendChild(this.cv); this.ctx = this.cv.getContext("2d");
+    this.size();
+  }
+  size(){
+    const em = this.em = parseFloat(getComputedStyle(this.el).fontSize), [x0,y0,x1,y1] = this.G.box, pad = this.pad = em*0.8, d = devicePixelRatio||1;
+    this.el.style.width = (x1-x0)*em+"px"; this.el.style.height = (y1-y0)*em+"px";
+    const w = (x1-x0)*em+2*pad, h = (y1-y0)*em+2*pad;
+    Object.assign(this.cv.style, {left:-pad+"px", top:-pad+"px", width:w+"px", height:h+"px"});
+    this.cv.width = w*d; this.cv.height = h*d; this.ctx.setTransform(d,0,0,d,0,0); this.w = w; this.h = h;
+    this.ox = pad - x0*em; this.oy = pad - y0*em;
+  }
+  play(ms, done){
+    if(!this.G) return done&&done();
+    cancelAnimationFrame(this.raf); const t0 = performance.now(), FILL = 500;
+    const step = now=>{
+      const t = reduce ? ms+FILL : now-t0; this.ctx.clearRect(0,0,this.w,this.h);
+      if(t<ms) drawFrame(this.ctx, this.G, this.em, this.ox, this.oy, t/ms);
+      else { drawFrame(this.ctx, this.G, this.em, this.ox, this.oy, 1); drawShape(this.ctx, this.G, this.em, this.ox, this.oy, Math.min(1,(t-ms)/FILL)); }
+      if(t<ms+FILL) this.raf = requestAnimationFrame(step); else done&&done();
+    };
+    if(reduce) step(t0); else this.raf = requestAnimationFrame(step);   // reduced motion: final state, synchronously
+  }
+  stop(){ cancelAnimationFrame(this.raf); if(this.ctx) this.ctx.clearRect(0,0,this.w,this.h); }
+}
+
+// ---------- the "how it works" demo: m largest circles per contour ----------
+function demo(m){
+  const cv = document.getElementById("demo"), ctx = cv.getContext("2d"), G = prep("Fourier Approximation", m);
+  ctx.clearRect(0,0,cv.width,cv.height); if(!G) return;
+  const [x0,y0,x1,y1] = G.box, em = Math.min(cv.width*.94/(x1-x0), cv.height*.9/(y1-y0));
+  const ox = (cv.width-(x1-x0)*em)/2 - x0*em, oy = (cv.height-(y1-y0)*em)/2 - y0*em;
+  drawShape(ctx, G, em, ox, oy, 1);
+  document.getElementById("mv").textContent = m;
+}
+document.getElementById("m").oninput = e=>demo(+e.target.value);
+
+// ---------- butterfly diagram, N = 8 ----------
+(function(){
+  const svg = document.getElementById("bfly"), NS = "http://www.w3.org/2000/svg", n = 8, X = [70,260,450,640], Y = i=>30+i*48;
+  const rev = i=>parseInt(i.toString(2).padStart(3,"0").split("").reverse().join(""),2);
+  const el = (t,a,parent=svg)=>{ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); parent.appendChild(e); return e; };
+  for(let i=0;i<n;i++){
+    el("text",{x:X[0]-14,y:Y(i)+6,"text-anchor":"end","font-size":19,fill:"#6b6f78"}).textContent=`f${rev(i)}`;
+    el("text",{x:X[3]+14,y:Y(i)+6,"font-size":19,fill:"#1c1d22"}).textContent=`S${i}`;
+  }
+  for(let s=1;s<=3;s++){
+    const L = 2**s, h = L/2;
+    for(let b=0;b<n;b+=L) for(let k=0;k<h;k++){
+      const top=b+k, bot=b+k+h, x0=X[s-1], x1=X[s];
+      for(const [a,c] of [[top,top],[top,bot],[bot,top],[bot,bot]]) el("line",{x1:x0,y1:Y(a),x2:x1,y2:Y(c),stroke:"#3b7dd8","stroke-opacity":.45,"stroke-width":2});
+      el("circle",{cx:x1,cy:Y(top),r:4,fill:"#3b7dd8"}); el("circle",{cx:x1,cy:Y(bot),r:4,fill:"#3b7dd8"});
+      el("text",{x:x0+14,y:Y(bot)-7,"font-size":15,fill:"#e8590c"}).textContent=`ω${k*n/L}`;
+    }
+    el("text",{x:(X[s-1]+X[s])/2,y:422,"text-anchor":"middle","font-size":16,fill:"#6b6f78"}).textContent=`stage ${s}`;
+  }
+  for(let i=0;i<n;i++) el("circle",{cx:X[0],cy:Y(i),r:4,fill:"#6b6f78"});
+})();
+
+// ---------- page background: partial sums S_1, S_3, S_7, S_15 of a square wave, drifting slowly ----------
+(function(){
+  const cv = document.getElementById("bg"), c = cv.getContext("2d"), sums = [1,3,7,15];
+  const draw = t=>{
+    const d = devicePixelRatio||1, w = innerWidth, h = innerHeight;
+    if(cv.width !== Math.round(w*d) || cv.height !== Math.round(h*d)){ cv.width = w*d; cv.height = h*d; }
+    c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h);
+    const A = h*.09, cy = h*.5, L = w/2.2;                      // amplitude, centre line, wavelength / 2pi
+    sums.forEach((n,i)=>{
+      c.beginPath();
+      for(let x=0;x<=w;x+=3){ const th = x/L*Math.PI - t*(.05+.02*i); let y=0;
+        for(let k=1;k<=n;k+=2) y += 4/(Math.PI*k)*Math.sin(k*th);
+        x ? c.lineTo(x, cy - y*A + (i-1.5)*h*.13) : c.moveTo(x, cy - y*A + (i-1.5)*h*.13); }
+      c.strokeStyle = i===sums.length-1 ? "#e8590c" : "#3b7dd8"; c.globalAlpha = .07 + .03*i; c.lineWidth = 1.5; c.stroke();
+    });
+    c.globalAlpha = 1;
+  };
+  if(reduce){ draw(0); addEventListener("resize", ()=>draw(0)); return; }
+  const loop = now=>{ draw(now/1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+})();
+
+// ---------- divider: the part number drawn by epicycles, circles growing 1 -> 64 (watch it converge) ----------
+class Morph {
+  constructor(sec, text){
+    this.text = text; this.cv = document.createElement("canvas"); this.cv.className = "amb"; sec.prepend(this.cv);
+    this.ctx = this.cv.getContext("2d"); this.g = GLYPHS[text];
+  }
+  frame(t){
+    const d = devicePixelRatio||1, w = this.cv.clientWidth, h = this.cv.clientHeight, c = this.ctx, g = this.g;
+    if(this.cv.width !== Math.round(w*d)){ this.cv.width = w*d; this.cv.height = h*d; }
+    c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h); if(!g) return;
+    const P = 9, ph = (t % P)/P, m = reduce ? 64 : ph < .8 ? Math.round(1 + 63*(ph/.8)**2) : 64;   // slow at few circles
+    const [x0,y0,x1,y1] = g.box, em = Math.min(w*.34/(x1-x0), h*.66/(y1-y0));
+    const ox = w*.73 - (x0+x1)/2*em, oy = h*.47 - (y0+y1)/2*em, th = t*1.3, N = 300;
+    const tr = g.c.map(cs=>{ const T = cs.slice(0,m), Q = [];
+      for(let j=0;j<=N;j++){ const a = 2*Math.PI*j/N; let x=0,y=0; for(const [k,re,im] of T){ const co=Math.cos(k*a), si=Math.sin(k*a); x+=re*co-im*si; y+=re*si+im*co; } Q.push([ox+x*em, oy+y*em]); }
+      return [T, Q]; });
+    c.beginPath(); tr.forEach(([,Q])=>{ Q.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y)); c.closePath(); });
+    c.fillStyle = C.circle; c.globalAlpha = .1; c.fill("evenodd");
+    c.globalAlpha = 1; c.lineWidth = 3; c.lineJoin = "round"; c.strokeStyle = C.pen; c.stroke();
+    tr.forEach(([T])=>{                                         // the chain of circles at angle th
+      let x = ox, y = oy;
+      for(const [k,re,im] of T){
+        const nx = x + (re*Math.cos(k*th) - im*Math.sin(k*th))*em, ny = y + (re*Math.sin(k*th) + im*Math.cos(k*th))*em, r = Math.hypot(re,im)*em;
+        if(k && r > 1){ c.globalAlpha = .35; c.strokeStyle = C.circle; c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, r, 0, 2*Math.PI); c.stroke();
+          c.globalAlpha = .75; c.strokeStyle = C.fg; c.beginPath(); c.moveTo(x,y); c.lineTo(nx,ny); c.stroke(); }
+        x = nx; y = ny;
+      }
+      c.globalAlpha = 1; c.fillStyle = C.pen; c.beginPath(); c.arc(x, y, 5, 0, 2*Math.PI); c.fill();
+    });
+    c.globalAlpha = 1; c.fillStyle = C.fg; c.font = `${Math.round(h*.03)}px KaTeX_Main, Georgia, serif`; c.textAlign = "center";
+    c.fillText(`${m} circle${m>1?"s":""} per contour`, w*.73, Math.min(h*.95, oy + y1*em + h*.06));
+  }
+  start(){ this.stop(); const t0 = performance.now();
+    if(reduce) return this.frame(0);
+    const loop = now=>{ this.frame((now-t0)/1000); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
+  stop(){ cancelAnimationFrame(this.raf); }
+}
+
+// ---------- deck ----------
+const S = [...document.querySelectorAll("section")];
+let part = null;   // part label above every content slide
+S.forEach(s=>{
+  if(s.classList.contains("divider")){ const n = s.querySelector(".num"); part = n ? [n.textContent, s.querySelector("h2").textContent] : null; }
+  else if(part) s.insertAdjacentHTML("afterbegin", `<div class="kicker"><b>${part[0]}</b>${part[1]}</div>`);
+});
+const A = new Map([...document.querySelectorAll("section.divider")].map(s=>{
+  const n = s.querySelector(".num"); return [s, new Morph(s, n ? n.textContent.replace(/\D/g,"") : "?")]; }));
+const E = new Map(S.map(s=>[s, [...s.querySelectorAll(".epi")].map(el=>new Epi(el))]));
+let cur = -1;
+function go(n){
+  n = Math.max(0, Math.min(S.length-1, n)); if(n===cur) return;
+  if(cur>=0){ S[cur].classList.remove("on","drawn"); E.get(S[cur]).forEach(e=>e.stop()); A.get(S[cur])?.stop(); }
+  cur = n; const s = S[n]; s.classList.add("on"); history.replaceState(null,"","#"+(n+1));
+  document.getElementById("hud").textContent = `${n+1} / ${S.length}`;
+  document.getElementById("bar").style.width = (100*(n+1)/S.length)+"%";
+  const eps = E.get(s), ms = s.querySelector("h1") ? 4200 : s.classList.contains("divider") ? 2600 : 1700;
+  let left = eps.length; if(!left) s.classList.add("drawn");
+  eps.forEach((e,i)=>{ const run = ()=>e.play(ms - i*800, ()=>{ if(!--left) s.classList.add("drawn"); });
+    reduce ? run() : setTimeout(run, i*500); });
+  A.get(s)?.start();
+  if(s.querySelector("#demo")) demo(+document.getElementById("m").value);
+}
+addEventListener("keydown", e=>{
+  if(e.target.tagName==="INPUT") return;
+  if(["ArrowRight","PageDown"," "].includes(e.key)){ e.preventDefault(); go(cur+1); }
+  if(["ArrowLeft","PageUp"].includes(e.key)){ e.preventDefault(); go(cur-1); }
+  if(e.key==="Home") go(0); if(e.key==="End") go(S.length-1);
+  if(e.key==="r"){ const n=cur; cur=-1; S[n].classList.remove("on"); go(n); }   // replay the drawing
+  if(e.key==="f") document.documentElement.requestFullscreen?.().catch(()=>{});
+});
+addEventListener("click", e=>{ if(e.target.closest("input,a,svg,canvas#demo")) return; go(cur + (e.clientX < innerWidth/4 ? -1 : 1)); });
+addEventListener("resize", ()=>{ E.forEach(l=>l.forEach(e=>e.G&&e.size())); const n=cur; cur=-1; go(n); });
+addEventListener("DOMContentLoaded", ()=>renderMathInElement?.(document.body, {delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}]}));
+go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>
