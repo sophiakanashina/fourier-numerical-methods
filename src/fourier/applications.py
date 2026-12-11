@@ -3,7 +3,6 @@
   compress(f_values, m)  -> keep the m largest |coefficients| (A1)
   lowpass(y_values, K)   -> keep |k| <= K (A2)
 
-A4 (poly_multiply) lives in fourier/polymult.py (owner B, Sandu), per docs/workflow.md.
 See study_guides/parts2_3_dft_fft_applications.pdf section 4.
 """
 from __future__ import annotations

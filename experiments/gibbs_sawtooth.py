@@ -67,4 +67,9 @@ ax.legend(fontsize=9); ax.grid(True, which="both", alpha=0.3)
 fig.tight_layout()
 out = Path(__file__).resolve().parents[1] / "figures" / "gibbs_sawtooth.png"
 fig.savefig(out, dpi=150)
-print(maxerr[4], maxerr[19], maxerr[79], maxerr[-1])
+from scipy.special import sici
+si_pi = sici(np.pi)[0]
+print(f"limit of the peak: 2 Si(pi) = {2 * si_pi:.4f}  (pi = {np.pi:.4f}), overshoot {2 * si_pi - np.pi:.4f}"
+      f" = {(2 * si_pi - np.pi) / (2 * np.pi):.1%} of the jump 2 pi")
+print("measured overshoot max S_n f - pi:", ", ".join(f"n={n}: {maxerr[n - 1]:.4f}" for n in (5, 20, 80, 400)))
+print(f"saved {out}")

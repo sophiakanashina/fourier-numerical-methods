@@ -1,5 +1,8 @@
 # Report
 
+**Final version: [`fourier_report.pdf`](fourier_report.pdf).** It was written on Overleaf, so the Overleaf project is the source of the final text.
+The `.tex` files below are the early annotated skeleton (section owners, word targets, guidance boxes) from before the writing moved to Overleaf; they do not match the final report.
+
 Final report (30% of the grade), due **16 December 2026** on Turnitin. Official BAM template (`bam-project.cls`, unchanged), **one column**, currently in `annotated` mode: the compiled PDF shows blue boxes saying what goes in each section, what to study, and which formulas, figures and intuition to include.
 
 ## Files

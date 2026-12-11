@@ -6,6 +6,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="glyphs.js"></script>
+<script src="portrait.js"></script>
 <style>
 /* Theme: black board, faint blue circles, yellow pen, everything in Computer Modern (KaTeX_Main). */
 :root{--bg:#f7f4ee;--fg:#1c1d22;--mute:#6b6f78;--line:#1c1d2218;--circle:#3b7dd8;--pen:#e8590c;--teal:#0f8a6c;--red:#c92a2a;
@@ -67,14 +68,21 @@ section{z-index:1}
 @media (prefers-reduced-motion:reduce){section{transition:none}}
 @media (prefers-reduced-motion:reduce){.fade>*,.fade .stack>*,.fade>ul>li{transition:none}}
 @media (max-width:800px){.row,.g2{grid-template-columns:1fr;gap:1rem} img.fig{max-height:40vh}}
+section.vid{padding:0;justify-content:center;align-items:center;background:#0E1116;z-index:2} section.vid video{width:100%;height:100%;object-fit:contain;background:#0E1116}
+.twbtns{display:inline-flex;gap:.4rem} .twbtns button{font:inherit;font-size:1rem;padding:.2rem .7rem;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;color:var(--fg)}
+.twbtns button.on{background:var(--pen);color:#fff;border-color:var(--pen)}
+ol.steps{margin:0;padding-left:1.4rem;display:flex;flex-direction:column;gap:.45rem} ol.steps li{opacity:.3;transition:opacity .3s} ol.steps li.now{opacity:1}
+#portrait{position:absolute;right:2vw;top:50%;transform:translateY(-50%);height:min(74vh,36vw);aspect-ratio:1/1.1;pointer-events:none;z-index:0}
+blockquote.quote{margin:2.2rem 0 0;max-width:40rem;border-left:3px solid var(--pen);padding:.2rem 0 .2rem 1.4rem} blockquote.quote p{font-style:italic;font-size:clamp(1.3rem,2.2vw,2rem);line-height:1.35;margin:0} blockquote.quote cite{display:block;margin-top:.6rem;color:var(--mute);font-style:normal;font-size:1.05rem}
 </style></head><body>
 
 <!-- ============ TITLE ============ -->
 <section>
+  <canvas id="portrait" role="img" aria-label="Portrait of Joseph Fourier drawn by 400 rotating circles"></canvas>
   <h1 class="epi" data-epi="Fourier Approximation"></h1>
   <h1 class="epi sub" data-epi="as an Orthogonal Basis Method"></h1>
   <p class="fade mute">Theory, DFT/FFT and applications · Numerical Methods, IE University · Prof. Miguel Vaquero · December 2026</p>
-  <div class="team fade"><span>Sophia Kanashina</span><span>Sandu</span><span>Claudia</span></div>
+  <div class="team fade"><span>Sophia Kanashina</span><span>Alexandru Rodideal</span><span>Claudia Gonzalez Moreno</span></div>
 </section>
 
 <section><h2>The question</h2>
@@ -83,7 +91,7 @@ section{z-index:1}
     <ul>
       <li><b>Theory:</b> why is the truncated Fourier series the best $L^2$ approximation, and how does its error depend on smoothness?</li>
       <li><b>Numerical methods:</b> how accurate is the DFT, why is it well conditioned, how does the FFT get from $\mathcal O(N^2)$ to $\mathcal O(N\log N)$?</li>
-      <li><b>Applications:</b> compression, denoising, polynomial multiplication, a periodic ODE against finite differences.</li>
+      <li><b>Applications:</b> compression, denoising and a periodic ODE against finite differences.</li>
     </ul>
   </div></section>
 
@@ -239,16 +247,18 @@ section{z-index:1}
     <div class="stack">
       <p>$f=\frac1{1+25x^2}$, substitute $x=\cos\theta$: periodic and analytic in $\theta$. Equispaced $\theta$ gives Chebyshev points.</p>
       <table><tr><th>values</th><th>polynomial</th><th>trig</th></tr>
+        <tr><td>5</td><td>$0.44$</td><td>$0.46$</td></tr>
         <tr><td>13</td><td>$3.7$</td><td>$8.4\times10^{-2}$</td></tr>
         <tr><td>21</td><td>$60$</td><td>$1.8\times10^{-2}$</td></tr>
-        <tr><td>61</td><td class="red">$2.8\times10^{8}$</td><td class="teal">$6.4\times10^{-6}$</td></tr></table>
-      <p class="mute">Rate $0.0859$ decades per value; theory $\log_{10}\rho=0.0863$.</p>
+        <tr><td>61</td><td class="red">$2.3\times10^{8}$</td><td class="teal">$6.4\times10^{-6}$</td></tr></table>
+      <p class="mute">Rate $0.0859$ decades per value; theory $\log_{10}\rho=0.0863$. Polynomial errors in 60-digit arithmetic.</p>
     </div>
   </div></section>
 
 <!-- ============ 4 FFT ============ -->
 <section class="divider"><div class="num">PART 4</div><h2>The FFT</h2>
-  <p class="fade mute">The same numbers in $\mathcal O(N\log N)$ instead of $\mathcal O(N^2)$.</p></section>
+  <p class="fade mute">The same numbers in $\mathcal O(N\log N)$ instead of $\mathcal O(N^2)$.</p>
+  <blockquote class="quote fade"><p>“The most important numerical algorithm of our lifetime.”</p><cite>Gilbert Strang, on the FFT</cite></blockquote></section>
 
 <section><h2>Divide and conquer</h2>
   <div class="stack fade">
@@ -308,7 +318,7 @@ section{z-index:1}
 
 <!-- ============ 5 APPLICATIONS ============ -->
 <section class="divider"><div class="num">PART 5</div><h2>Applications</h2>
-  <p class="fade mute">A spectral ODE solver against finite differences, compression, denoising, fast polynomial multiplication.</p></section>
+  <p class="fade mute">A spectral ODE solver against finite differences, compression and denoising.</p></section>
 
 <section><h2>Differentiation is diagonal</h2>
   <div class="g2 fade">
@@ -328,13 +338,13 @@ section{z-index:1}
   <div class="row fade">
     <img class="fig" src="fig/a3_spectral_vs_fd.png" alt="Spectral method vs second-order finite differences for -u''+u=g">
     <div class="stack">
-      <div class="stats"><div class="stat"><b>27,700</b><span>FD points to match spectral at N = 16</span></div></div>
+      <div class="stats"><div class="stat"><b>1.9×10⁷</b><span>FD points to match spectral at N = 24 (6.4×10⁻¹⁵)</span></div></div>
       <table><tr><th>$N$</th><th>spectral</th><th>finite diff.</th></tr>
         <tr><td>16</td><td>$3.0\times10^{-9}$</td><td>$9.2\times10^{-3}$</td></tr>
         <tr><td>32</td><td class="teal">$1.6\times10^{-16}$</td><td>$2.3\times10^{-3}$</td></tr>
         <tr><td>64</td><td class="teal">$2.0\times10^{-16}$</td><td>$5.6\times10^{-4}$</td></tr>
         <tr><td>128</td><td class="teal">$3.3\times10^{-16}$</td><td>$1.4\times10^{-4}$</td></tr></table>
-      <p>FD error falls $4\times$ per doubling ($N^{-2}$); spectral hits machine precision by $N=32$.</p>
+      <p>FD error falls $4\times$ per doubling ($N^{-2}$); spectral hits machine precision by&nbsp;$N=32$</p>
     </div>
   </div></section>
 
@@ -347,7 +357,7 @@ section{z-index:1}
       <table><tr><th>$m$</th><th>$e^{\sin x}$</th><th>$|x|$</th><th>sawtooth</th></tr>
         <tr><td>5</td><td>$2.1\times10^{-2}$</td><td>$2.4\times10^{-2}$</td><td>$0.44$</td></tr>
         <tr><td>17</td><td>$5.2\times10^{-9}$</td><td>$3.3\times10^{-3}$</td><td>$0.24$</td></tr>
-        <tr><td>33</td><td class="teal">$1.9\times10^{-16}$</td><td>$1.3\times10^{-3}$</td><td>$0.16$</td></tr></table>
+        <tr><td>33</td><td class="teal">$1.8\times10^{-16}$</td><td>$1.3\times10^{-3}$</td><td>$0.16$</td></tr></table>
       <p>Parseval predicts it: measured − predicted $\le3.9\times10^{-15}$.</p>
     </div>
   </div></section>
@@ -359,17 +369,6 @@ section{z-index:1}
     <p>Keep only $|k|\le K$. Signal lives in low frequencies, noise everywhere: small $K$ cuts signal, large $K$ lets noise back. Noise $\sigma=0.3$, $N=256$: error $0.293\to0.038$.</p>
   </div></section>
 
-<section><h2>Polynomial multiplication</h2>
-  <div class="row fade">
-    <img class="fig" src="fig/polymult_timing.png" alt="Time per polynomial product against degree: np.convolve, our FFT, and the same algorithm with numpy.fft">
-    <div class="stack">
-      <p class="eq">$$\mathbf c=\mathrm{ifft}\big(\mathrm{fft}(\mathbf a)\cdot\mathrm{fft}(\mathbf b)\big)$$</p>
-      <p class="mute">zero-padded to length $\ge\deg p+\deg q+1$: circular becomes linear convolution.</p>
-      <div class="stats"><div class="stat"><b>511</b><span>degree where the FFT method (numpy.fft) beats np.convolve</span></div></div>
-      <ul><li>Our recursive FFT: no crossover up to degree $65{,}535$, but the gap shrinks from $771\times$ to $3.7\times$.</li>
-        <li>Largest error before rounding $1.5\times10^{-11}<\tfrac12$: integer products come out exact.</li></ul>
-    </div>
-  </div></section>
 
 <!-- ============ 6 CONCLUSIONS ============ -->
 <section class="divider"><div class="num">PART 6</div><h2>Conclusions</h2>
@@ -378,26 +377,53 @@ section{z-index:1}
 <section><h2>The answer</h2>
   <div class="fade">
     <table class="cmp"><tr><th></th><th>course methods</th><th>Fourier basis</th></tr>
-      <tr><td>Accuracy</td><td>fixed order: FD $5.6\times10^{-4}$ at $N=64$; equispaced polynomials diverge (Runge)</td><td>order grows with smoothness: spectral ODE $2.0\times10^{-16}$ at $N=64$</td></tr>
-      <tr><td>Stability</td><td>Vandermonde $\kappa\approx1.8\times10^{13}$ ($N=30$)</td><td>$\kappa=1$ for every $N$</td></tr>
-      <tr><td>Cost</td><td>elimination $\mathcal O(N^3)$; DFT $\mathcal O(N^2)$</td><td>FFT $\mathcal O(N\log N)$: $20.7\times$ (ours), $13{,}481\times$ (NumPy) at $N=4096$</td></tr>
-      <tr><td>Requirement</td><td>any interval, any nodes</td><td>periodic $f$, equispaced grid</td></tr></table>
+      <tr><td>Accuracy</td><td>fixed order: FD $\mathcal O(h^2)$, ODE error $5.6\times10^{-4}$ at $N=64$; equispaced polynomials diverge (Runge): $2.3\times10^{8}$ with 61 values</td><td>order grows with smoothness, geometric for analytic $f$: coefficients at machine precision with $N=52$; Runge $6.4\times10^{-6}$ with 61 values; spectral ODE $2.0\times10^{-16}$ at $N=64$</td></tr>
+      <tr><td>Stability</td><td>Vandermonde $\kappa\approx1.8\times10^{13}$ ($N=30$)</td><td>$\kappa=1$ for every $N$ (scaled rotation)</td></tr>
+      <tr><td>Cost</td><td>interpolation by elimination $\mathcal O(N^3)$; FD system $\mathcal O(N)$ per solve, but many more points for the same accuracy</td><td>DFT $\mathcal O(N^2)$, FFT $\mathcal O(N\log N)$: $20.7\times$ faster at $N=4096$; spectral ODE: one division per frequency</td></tr>
+      <tr><td>Requirement</td><td>any interval, any nodes</td><td>periodic $f$, equispaced grid (otherwise Chebyshev)</td></tr></table>
   </div></section>
 
 <section><h2>Limitations</h2>
   <div class="g2 fade">
     <ul>
-      <li><b>Periodicity:</b> $e^x$ on $[-\pi,\pi]$ jumps when extended: $1/|k|$ decay and Gibbs.</li>
-      <li><b>Jumps</b> cap the accuracy at $N^{-1}$.</li>
-      <li><b>Radix-2</b> needs $N=2^m$ (general FFTs exist).</li>
-      <li><b>Uniform grids</b> only; variable-coefficient or nonlinear ODEs lose the diagonal structure.</li>
-      <li>Our timings depend on our machine and Python overhead.</li>
+      <li><b>Periodicity:</b> $e^x$ on $[-\pi,\pi]$ jumps when extended: $1/|k|$ decay, DFT error only $\sim N^{-1}$, Gibbs.</li>
+      <li><b>Smoothness:</b> the sawtooth still has error $0.16$ with 33 coefficients.</li>
+      <li><b>Grid and algorithm:</b> equispaced samples; radix-2 needs $N=2^m$. The FFT is only faster: same coefficients, same sampling limits.</li>
+      <li><b>Problem class:</b> one division per mode needs constant coefficients; variable or nonlinear terms couple the modes.</li>
+      <li><b>Experiments:</b> timings are one machine (naive won at $N=64$); best denoising $K$ was picked using the true signal.</li>
     </ul>
-    <p class="box big">The fix for non-periodic $f$: $x=\cos\theta$. Chebyshev methods, still computed with the FFT.</p>
+    <div class="stack"><p class="box big">The fix for non-periodic $f$: $x=\cos\theta$. Chebyshev methods, still computed with the FFT.</p>
+      <p class="mute">Next step: a Chebyshev solver for a non-periodic boundary-value problem, compared with finite differences.</p></div>
   </div></section>
 
 <section class="divider"><h2>Questions?</h2>
   <p class="fade mute">github.com/sophiakanashina/fourier-numerical-methods</p></section>
+
+<section class="vid"><video id="film" src="video/fourier_explainer.mp4" preload="auto" playsinline controls></video></section>
+
+<section><h2>What is a twiddle factor?</h2>
+  <div class="g2 fade">
+    <svg id="tw1" viewBox="-210 -210 420 420" role="img" aria-label="Unit circle with the N-th roots of unity; the twiddle omega to the k and its partner"></svg>
+    <div class="stack">
+      <p class="eq">$$\omega=e^{-2\pi i/N}\qquad \omega^k=e^{-2\pi i k/N}$$</p>
+      <p>$\omega$ is <span class="pen">one step clockwise</span> around the unit circle, $N$ steps per full turn. Multiplying by $\omega^k$ <b>rotates</b> a number by $k$ steps; its length never changes.</p>
+      <p>Half a turn further is the opposite point: <span class="blue">$\omega^{k+N/2}=-\omega^k$</span>. That is why one twiddle serves two outputs.</p>
+      <div class="ctl"><label>N</label><span id="twN" class="twbtns"></span></div>
+      <div class="ctl"><label for="twk">k</label><input id="twk" type="range" min="0" max="3" value="1"><b id="twkv" class="pen"></b></div>
+      <p id="twtxt" class="mute"></p>
+    </div>
+  </div></section>
+
+<section><h2>One twiddle, two outputs</h2>
+  <div class="g2 fade">
+    <svg id="tw2" viewBox="-210 -210 420 420" role="img" aria-label="Complex plane: O rotated by the twiddle, then added to and subtracted from E"></svg>
+    <div class="stack">
+      <p>$f=(1,2,3,4)$, $N=4$, $\omega=-i$ (a quarter turn clockwise).<br>Evens $(1,3)\to E=(4,-2)$, odds $(2,4)\to O=(6,-2)$.</p>
+      <div class="ctl"><label>k</label><span id="tw2k" class="twbtns"></span></div>
+      <ol id="tw2steps" class="steps"></ol>
+      <p class="mute">The arrow ω<sup>k</sup>O is computed once, then used with + and with −: the two outputs are mirror images around E.</p>
+    </div>
+  </div></section>
 
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="hud"></div><div id="bar"></div>
@@ -564,6 +590,109 @@ class Morph {
   stop(){ cancelAnimationFrame(this.raf); }
 }
 
+// ---------- twiddle slides ----------
+(function(){
+  const NS="http://www.w3.org/2000/svg", R=170;
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e;};
+  const live=id=>document.getElementById(id).closest("section").classList.contains("on");
+  // slide 1: roots of unity
+  const s1=document.getElementById("tw1"), kin=document.getElementById("twk"); let N=8, auto=true, t0=0;
+  const nb=document.getElementById("twN");
+  [4,8,16].forEach(n=>{const b=document.createElement("button"); b.textContent=n; b.onclick=()=>{N=n; kin.max=N-1; kin.value=Math.min(+kin.value,N-1); auto=false; draw1();}; nb.appendChild(b);});
+  kin.oninput=()=>{auto=false; draw1();};
+  const pt=j=>[R*Math.cos(-2*Math.PI*j/N), -R*Math.sin(-2*Math.PI*j/N)];   // svg y is down
+  function draw1(){
+    const k=+kin.value; s1.innerHTML="";
+    [...nb.children].forEach(b=>b.classList.toggle("on",+b.textContent===N));
+    el("line",{x1:-200,y1:0,x2:200,y2:0,stroke:"#1c1d2230"},s1); el("line",{x1:0,y1:-200,x2:0,y2:200,stroke:"#1c1d2230"},s1);
+    el("circle",{cx:0,cy:0,r:R,fill:"none",stroke:"#3b7dd8","stroke-opacity":.5},s1);
+    // arc showing the rotation from 1 to omega^k (clockwise)
+    if(k){const [x,y]=pt(k), big=k>N/2?1:0; el("path",{d:`M ${R*.35} 0 A ${R*.35} ${R*.35} 0 ${big} 1 ${x*.35} ${y*.35}`,fill:"none",stroke:"#e8590c","stroke-width":2.5},s1);}
+    for(let j=0;j<N;j++){const [x,y]=pt(j); el("circle",{cx:x,cy:y,r:5,fill:"#6b6f78"},s1);
+      const t=el("text",{x:x*1.13,y:y*1.13+5,"text-anchor":"middle","font-size":N>8?12:15,fill:"#6b6f78"},s1); t.textContent=j?`ω${j}`:"1";}
+    const k2=(k+N/2)%N, [x1,y1]=pt(k), [x2,y2]=pt(k2);
+    el("line",{x1:0,y1:0,x2:x1,y2:y1,stroke:"#e8590c","stroke-width":4},s1); el("circle",{cx:x1,cy:y1,r:9,fill:"#e8590c"},s1);
+    el("line",{x1:0,y1:0,x2:x2,y2:y2,stroke:"#3b7dd8","stroke-width":4,"stroke-dasharray":"8 6"},s1); el("circle",{cx:x2,cy:y2,r:9,fill:"#3b7dd8"},s1);
+    document.getElementById("twkv").textContent=k;
+    const deg=Math.round(-360*k/N), c=Math.cos(2*Math.PI*k/N), sn=-Math.sin(2*Math.PI*k/N), f=v=>Math.abs(v)<1e-12?"0":(+v.toFixed(3)).toString();
+    document.getElementById("twtxt").innerHTML=`<span class="pen">ω<sup>${k}</sup> = ${f(c)} ${sn<0?"−":"+"} ${f(Math.abs(sn))}i</span>, a rotation by ${deg}°. Partner <span class="blue">ω<sup>${k2}</sup> = −ω<sup>${k}</sup></span>, half a turn away.`;
+  }
+  draw1();
+  // slide 2: the N = 4 butterflies, animated
+  const s2=document.getElementById("tw2"), kb=document.getElementById("tw2k"), SUP="₀₁₂₃"; let U=15;   // px per unit, rescaled per case
+  const CASES={0:{E:[4,0],O:[6,0],w:[1,0],deg:0}, 1:{E:[-2,0],O:[-2,0],w:[0,-1],deg:-90}};
+  let K=1; [0,1].forEach(k=>{const b=document.createElement("button"); b.textContent=`k = ${k}`; b.onclick=()=>{K=k; t2=performance.now();}; kb.appendChild(b);});
+  let t2=performance.now();
+  const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]], fmt=z=>{const [a,b]=z.map(v=>Math.round(v*100)/100), m=x=>String(x).replace("-","−"); return b?`${a?m(a)+" ":""}${b<0?"−":a?"+":""}${a?" ":""}${Math.abs(b)===1?"":Math.abs(b)}i`.trim():m(a);};
+  const P=z=>[z[0]*U,-z[1]*U];
+  function arrow(z0,z1,col,w,dash,label,dy=-8){const [a,b]=P(z0),[c,d]=P(z1), g=el("g",{},s2);
+    el("line",{x1:a,y1:b,x2:c,y2:d,stroke:col,"stroke-width":w,"stroke-dasharray":dash||""},g);
+    const ang=Math.atan2(d-b,c-a), h=11; if(Math.hypot(c-a,d-b)>4) el("path",{d:`M ${c} ${d} L ${c-h*Math.cos(ang-.4)} ${d-h*Math.sin(ang-.4)} L ${c-h*Math.cos(ang+.4)} ${d-h*Math.sin(ang+.4)} Z`,fill:col},g);
+    if(label){const t=el("text",{x:c+14,y:d+dy,"font-size":17,fill:col},g); t.textContent=label;} }
+  function draw2(now){
+    const C=CASES[K], E=C.E, O=C.O, wO=mul(C.w,O), k=SUP[K], k2=SUP[K+2];
+    U=160/Math.max(...[E,O,[E[0]+wO[0],E[1]+wO[1]],[E[0]-wO[0],E[1]-wO[1]]].map(z=>Math.hypot(...z)));
+    const T=reduce?9:((now-t2)/1000)%10;
+    [...kb.children].forEach((b,i)=>b.classList.toggle("on",i===K));
+    s2.innerHTML="";
+    for(let v=-12;v<=12;v++){if(Math.abs(v*U)>190) continue; el("line",{x1:v*U,y1:-190,x2:v*U,y2:190,stroke:"#1c1d2212"},s2); el("line",{x1:-190,y1:v*U,x2:190,y2:v*U,stroke:"#1c1d2212"},s2);}
+    el("line",{x1:-200,y1:0,x2:200,y2:0,stroke:"#1c1d2240"},s2); el("line",{x1:0,y1:-200,x2:0,y2:200,stroke:"#1c1d2240"},s2);
+    const st=T<2?0:T<4?1:T<6?2:3;   // 0 show E,O  1 rotate O  2 add  3 subtract
+    arrow([0,0],E,"#6b6f78",4,"",`E${k} = ${fmt(E)}`,24);
+    if(st===0) arrow([0,0],O,"#e8590c",3,"6 5",`O${k} = ${fmt(O)}`,-14);
+    else{ const p=st===1?Math.min(1,(T-2)/1.5):1, a=C.deg*Math.PI/180*p, r=[Math.cos(a),Math.sin(a)], z=mul(r,O);
+      arrow([0,0],O,"#e8590c55",2,"6 5");
+      if(C.deg&&st===1){const rr=Math.hypot(...O)*U*.45, a0=Math.atan2(-O[1],O[0]), a1=a0-a; el("path",{d:`M ${rr*Math.cos(a0)} ${rr*Math.sin(a0)} A ${rr} ${rr} 0 0 ${C.deg<0?0:1} ${rr*Math.cos(a1)} ${rr*Math.sin(a1)}`,fill:"none",stroke:"#e8590c","stroke-width":2},s2);}
+      if(st===1) arrow([0,0],z,"#e8590c",4,"",`ω${k}O${k} = ${fmt(z)}`);
+      if(st>=2){ const S1=[E[0]+wO[0],E[1]+wO[1]]; arrow(E,S1,"#e8590c",4,""); arrow([0,0],S1,"#0f8a6c",4,"",`S${k} = ${fmt(S1)}`); }
+      if(st>=3){ const S2=[E[0]-wO[0],E[1]-wO[1]]; arrow(E,S2,"#e8590c",4,"7 5"); arrow([0,0],S2,"#3b7dd8",4,"",`S${k2} = ${fmt(S2)}`); }
+    }
+    const L=[`Start with E<sub>${K}</sub> = ${fmt(E)} and O<sub>${K}</sub> = ${fmt(O)}.`,
+             `Twiddle: rotate O<sub>${K}</sub> by ω<sup>${K}</sup> = ${fmt(C.w)} (${String(C.deg).replace("-","−")}°) → ${fmt(wO)}. One multiplication.`,
+             `Add: S<sub>${K}</sub> = E<sub>${K}</sub> + ω<sup>${K}</sup>O<sub>${K}</sub> = <b class="teal">${fmt([E[0]+wO[0],E[1]+wO[1]])}</b>`,
+             `Subtract: S<sub>${K+2}</sub> = E<sub>${K}</sub> − ω<sup>${K}</sup>O<sub>${K}</sub> = <b class="blue">${fmt([E[0]-wO[0],E[1]-wO[1]])}</b>`];
+    const ol=document.getElementById("tw2steps"); if(ol.children.length!==4) ol.innerHTML=L.map(x=>`<li></li>`).join("");
+    [...ol.children].forEach((li,i)=>{li.innerHTML=L[i]; li.classList.toggle("now",reduce||i<=st);});
+  }
+  const loop=now=>{
+    if(live("tw1")&&auto&&!reduce&&now-t0>1400){t0=now; kin.value=(+kin.value+1)%N; draw1();}
+    if(live("tw2")||reduce) draw2(now);
+    requestAnimationFrame(loop);
+  };
+  draw2(performance.now()); requestAnimationFrame(loop);
+})();
+
+// ---------- title slide: Fourier's portrait drawn by epicycles (400 largest terms of the traced outline) ----------
+(function(){
+  const cv=document.getElementById("portrait"), D=window.PORTRAIT; if(!cv||!D) return;
+  const c=cv.getContext("2d"), C=D.c, M=4000, SHOW=80, DUR=16000, HOLD=6000;   // M trail samples, SHOW circles drawn
+  const up=t=>D.up.some(([a,b])=>t>=a&&t<=b);
+  const at=(t,n)=>{let x=0,y=0; for(let j=0;j<n;j++){const [k,re,im]=C[j], a=2*Math.PI*k*t; x+=re*Math.cos(a)-im*Math.sin(a); y+=re*Math.sin(a)+im*Math.cos(a);} return [x,y];};
+  const P=Array.from({length:M+1},(_,i)=>at(i/M,C.length));
+  let t0=null;
+  function frame(now){
+    const d=devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+    if(cv.width!==Math.round(w*d)){cv.width=w*d; cv.height=h*d;}
+    c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h);
+    const S=Math.min(w,h/D.ar)*.95, X=v=>w/2+v[0]*S, Y=v=>h/2+v[1]*S;
+    const T=reduce?1:Math.min(1,(now-t0)/DUR), n=Math.floor(T*M);
+    c.lineWidth=1.8; c.strokeStyle="#1c1d22"; c.lineJoin="round"; c.beginPath(); let pen=false;
+    for(let i=0;i<=n;i++){ if(up(i/M)){pen=false; continue;} const p=P[i]; pen?c.lineTo(X(p),Y(p)):c.moveTo(X(p),Y(p)); pen=true; }
+    c.stroke();
+    if(T<1){ let x=0,y=0, tt=T;                            // the chain of circles, largest first
+      for(let j=0;j<SHOW;j++){ const [k,re,im]=C[j], a=2*Math.PI*k*tt, r=Math.hypot(re,im)*S;
+        const nx=x+(re*Math.cos(a)-im*Math.sin(a))*S, ny=y+(re*Math.sin(a)+im*Math.cos(a))*S;
+        c.globalAlpha=.35; c.strokeStyle="#3b7dd8"; c.lineWidth=1; c.beginPath(); c.arc(w/2+x,h/2+y,r,0,7); c.stroke();
+        c.globalAlpha=.7; c.strokeStyle="#6b6f78"; c.beginPath(); c.moveTo(w/2+x,h/2+y); c.lineTo(w/2+nx,h/2+ny); c.stroke(); x=nx; y=ny; }
+      c.globalAlpha=1; const p=P[n]; c.fillStyle="#e8590c"; c.beginPath(); c.arc(X(p),Y(p),4,0,7); c.fill(); }
+  }
+  const loop=now=>{
+    if(cv.closest("section").classList.contains("on")){ if(t0===null||now-t0>DUR+HOLD) t0=now; frame(now); } else t0=null;
+    requestAnimationFrame(loop);
+  };
+  if(reduce) frame(0); requestAnimationFrame(loop);
+})();
+
 // ---------- deck ----------
 const S = [...document.querySelectorAll("section")];
 let part = null;   // part label above every content slide
@@ -586,6 +715,8 @@ function go(n){
   eps.forEach((e,i)=>{ const run = ()=>e.play(ms - i*800, ()=>{ if(!--left) s.classList.add("drawn"); });
     reduce ? run() : setTimeout(run, i*500); });
   A.get(s)?.start();
+  const film = document.getElementById("film");
+  if(s.contains(film)){ film.currentTime = 0; film.play().catch(()=>{}); } else film.pause();
   if(s.querySelector("#demo")) demo(+document.getElementById("m").value);
 }
 addEventListener("keydown", e=>{
@@ -596,7 +727,7 @@ addEventListener("keydown", e=>{
   if(e.key==="r"){ const n=cur; cur=-1; S[n].classList.remove("on"); go(n); }   // replay the drawing
   if(e.key==="f") document.documentElement.requestFullscreen?.().catch(()=>{});
 });
-addEventListener("click", e=>{ if(e.target.closest("input,a,svg,canvas#demo")) return; go(cur + (e.clientX < innerWidth/4 ? -1 : 1)); });
+addEventListener("click", e=>{ if(e.target.closest("input,a,svg,canvas#demo,video,button")) return; go(cur + (e.clientX < innerWidth/4 ? -1 : 1)); });
 addEventListener("resize", ()=>{ E.forEach(l=>l.forEach(e=>e.G&&e.size())); const n=cur; cur=-1; go(n); });
 addEventListener("DOMContentLoaded", ()=>renderMathInElement?.(document.body, {delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}]}));
 go((parseInt(location.hash.slice(1))||1)-1);
