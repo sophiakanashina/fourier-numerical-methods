@@ -97,3 +97,24 @@ fit = (n_values >= 10) & (trig_errors > 1e-14)
 rate = np.polyfit(n_values[fit], np.log10(trig_errors[fit]), 1)[0]
 print(f"trig: log10 error drops by {-rate:.4f} per unit n; theory log10(rho) = {np.log10(rho):.4f}")
 print(f"saved {out}")
+
+# The report quotes the polynomial errors in 60-digit arithmetic: in double precision the
+# barycentric sums already lose digits at n + 1 = 61 (3.4e8 above instead of 2.3e8).
+import mpmath
+
+mpmath.mp.dps = 60
+x_check = [mpmath.mpf(-1) + 2 * mpmath.mpf(i) / 4000 for i in range(4001)]
+print("polynomial max error in 60-digit arithmetic (the values quoted in the report):")
+for n in (4, 12, 20, 60):
+    nodes = [mpmath.mpf(-1) + 2 * mpmath.mpf(j) / n for j in range(n + 1)]
+    fn = [1 / (1 + 25 * xj**2) for xj in nodes]
+    w = [1 / mpmath.fprod(nodes[j] - nodes[i] for i in range(n + 1) if i != j) for j in range(n + 1)]
+
+    def p(x):
+        if x in nodes:
+            return fn[nodes.index(x)]
+        t = [w[j] / (x - nodes[j]) for j in range(n + 1)]
+        return mpmath.fsum(t[j] * fn[j] for j in range(n + 1)) / mpmath.fsum(t)
+
+    err = max(abs(p(x) - 1 / (1 + 25 * x**2)) for x in x_check)
+    print(f"  {n + 1:4d} points: {mpmath.nstr(err, 3)}")

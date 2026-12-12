@@ -27,3 +27,6 @@ CLAUDE.local.md
 .DS_Store
 .vscode/
 .idea/
+
+# Presentation video (48 MB, served from the live site)
+presentation/video/
